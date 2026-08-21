@@ -26,7 +26,7 @@ let longitude = null;
 let masterJamList = [];
 let allReservasiData = [];
 
-// Element Handles
+// Element Handles Utama
 const btnLokasi = document.getElementById("btnLokasi");
 const statusLokasi = document.getElementById("statusLokasi");
 const formReservasi = document.getElementById("formReservasi");
@@ -36,7 +36,18 @@ const inputTanggal = document.getElementById("tanggalReservasi");
 const selectJam = document.getElementById("jamServis");
 const btnSubmit = document.getElementById("btnSubmit");
 
-// 1. SETTING DEFAULT TANGGAL
+// Element Handles Success Screen
+const successScreen = document.getElementById("successScreen");
+const btnReservasiLagi = document.getElementById("btnReservasiLagi");
+const succPlat = document.getElementById("succPlat");
+const succLayanan = document.getElementById("succLayanan");
+const succJadwal = document.getElementById("succJadwal");
+
+// Element Handles Closed Screen
+const closedScreen = document.getElementById("closedScreen");
+const btnLanjutkanReservasi = document.getElementById("btnLanjutkanReservasi");
+
+// 1. SETTING DEFAULT TANGGAL & MIN DATE
 function updateTanggalBerdasarkanLayanan(layanan) {
     const hariIni = new Date();
     const besok = new Date();
@@ -46,24 +57,35 @@ function updateTanggalBerdasarkanLayanan(layanan) {
     const strBesok = besok.toISOString().split('T')[0];
 
     if (layanan === "Home Service") {
-        inputTanggal.value = strBesok;
         inputTanggal.min = strBesok;
         sectionLokasi.style.display = "block";
+        // Reset jika tanggal terisi H-0 padahal memilih Home Service
+        if (inputTanggal.value && inputTanggal.value < strBesok) {
+            inputTanggal.value = "";
+        }
+    } else if (layanan === "On-Site") {
+        inputTanggal.min = strHariIni;
+        sectionLokasi.style.display = "none";
     } else {
-        inputTanggal.value = strHariIni;
         inputTanggal.min = strHariIni;
         sectionLokasi.style.display = "none";
     }
+    
     renderJamOptions();
 }
 
-// 2. RENDERING DROPDOWN JAM (WITH DISABLED CHECK)
+// 2. RENDERING DROPDOWN JAM (HANYA AKTIF JIKA TANGGAL SUDAH DIPILIH)
 function renderJamOptions() {
     selectJam.innerHTML = '<option value="">-- Pilih Jam Servis --</option>';
 
     const tglDipilih = inputTanggal.value;
 
-    // Filter jam yang SUDAH DIBOOKING pada tanggal yang dipilih (dan status bukan "Batal")
+    // Jika tanggal belum dipilih, hentikan proses rendering jam
+    if (!tglDipilih) {
+        return;
+    }
+
+    // Filter jam yang SUDAH DIBOOKING pada tanggal terpilih (dan status bukan "Batal")
     const bookedHours = new Set();
     allReservasiData.forEach((res) => {
         if (res.tanggalReservasi === tglDipilih && res.status !== "Batal") {
@@ -81,7 +103,6 @@ function renderJamOptions() {
         option.value = jam;
 
         if (bookedHours.has(jam)) {
-            // JIKA SUDAH DIBOOKING: DISABLE & GREY OUT
             option.textContent = `${jam} (Penuh / Sudah Di-booking)`;
             option.disabled = true;
             option.style.color = "#9ca3af";
@@ -99,14 +120,19 @@ const settingsRef = ref(db, 'settings');
 onValue(settingsRef, (snapshot) => {
     if (snapshot.exists()) {
         const dataSettings = snapshot.val();
-        
         const isOpen = dataSettings.isOpen ?? true;
+
         if (!isOpen) {
-            btnSubmit.disabled = true;
-            btnSubmit.innerText = "Bengkel Sedang Libur / Tutup";
+            // Jika Libur: Sembunyikan Form & Tampilkan Layar Tutup
+            if (formReservasi) formReservasi.style.display = "none";
+            if (closedScreen) closedScreen.style.display = "block";
         } else {
-            btnSubmit.disabled = false;
-            btnSubmit.innerText = "Kirim Reservasi Sekarang";
+            // Jika Buka: Tampilkan Form (selama tidak di layar sukses)
+            if (closedScreen) closedScreen.style.display = "none";
+            const succEl = document.getElementById("successScreen");
+            if (succEl && succEl.style.display !== "block") {
+                if (formReservasi) formReservasi.style.display = "block";
+            }
         }
 
         const rawJam = dataSettings.jamOperasional;
@@ -119,7 +145,7 @@ onValue(settingsRef, (snapshot) => {
     renderJamOptions();
 });
 
-// 4. LISTEN FIREBASE RESERVASI (UNTUK PROSES CEK JAM PENUH)
+// 4. LISTEN FIREBASE RESERVASI (CEK JAM PENUH & DUPLIKASI)
 const reservasiRef = ref(db, 'reservasi');
 onValue(reservasiRef, (snapshot) => {
     allReservasiData = [];
@@ -131,7 +157,7 @@ onValue(reservasiRef, (snapshot) => {
     renderJamOptions();
 });
 
-// EVENT LISTENERS
+// EVENT LISTENERS AWAL
 updateTanggalBerdasarkanLayanan(layananSelect.value);
 
 layananSelect.addEventListener("change", (e) => {
@@ -141,6 +167,33 @@ layananSelect.addEventListener("change", (e) => {
 inputTanggal.addEventListener("change", () => {
     renderJamOptions();
 });
+
+// RESET LAYAR DAN KEMBALI KE FORM
+if (btnReservasiLagi) {
+    btnReservasiLagi.addEventListener("click", () => {
+        if (successScreen) successScreen.style.display = "none";
+        if (formReservasi) formReservasi.style.display = "block";
+        formReservasi.reset();
+        
+        layananSelect.value = "";
+        inputTanggal.value = "";
+        inputTanggal.type = "text";
+        updateTanggalBerdasarkanLayanan("");
+        
+        statusLokasi.innerText = "Lokasi belum diambil";
+        latitude = null;
+        longitude = null;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+}
+
+// TOMBOL LANJUTKAN RESERVASI (SAAT BENGKEL LIBUR)
+if (btnLanjutkanReservasi) {
+    btnLanjutkanReservasi.addEventListener("click", () => {
+        if (closedScreen) closedScreen.style.display = "none";
+        if (formReservasi) formReservasi.style.display = "block";
+    });
+}
 
 // FITUR LBS (GPS)
 btnLokasi.addEventListener("click", () => {
@@ -162,39 +215,54 @@ btnLokasi.addEventListener("click", () => {
     }
 });
 
-// SUBMIT FORM
-// SUBMIT FORM
+// SUBMIT FORM RESERVASI
 formReservasi.addEventListener("submit", (e) => {
     e.preventDefault();
 
-    // 1. Validasi Home Service & GPS
+    // 1. Validasi Pilihan Layanan
+    if (!layananSelect.value) {
+        alert("Silakan pilih Jenis Layanan terlebih dahulu!");
+        return;
+    }
+
+    // 2. Validasi Pilihan Tanggal
+    if (!inputTanggal.value) {
+        alert("Silakan pilih Tanggal Servis terlebih dahulu!");
+        return;
+    }
+
+    // 3. Validasi Home Service & GPS
     if (layananSelect.value === "Home Service" && (!latitude || !longitude)) {
         alert("Silakan klik tombol 'Ambil Titik Lokasi Saya' terlebih dahulu untuk layanan Home Service!");
         return;
     }
 
-    // 2. Validasi Pilihan Jam
+    // 4. Validasi Pilihan Jam
     if (!selectJam.value) {
         alert("Silakan pilih Jam Servis yang masih tersedia!");
         return;
     }
 
-    // 3. VALIDASI DUPILKASI (TARUH DI SINI): Cek Plat Nomor & Tanggal yang Sama
+    // 5. VALIDASI DUPLIKASI: Cek Plat Nomor (Toleran Spasi) & Tanggal yang Sama
     const inputPlat = document.getElementById("platNomor").value.toUpperCase().trim();
+    const cleanInputPlat = inputPlat.replace(/\s+/g, '');
     const inputTgl = inputTanggal.value;
 
-    const isAlreadyBooked = allReservasiData.some(res => 
-        res.platNomor === inputPlat && 
-        res.tanggalReservasi === inputTgl && 
-        (res.status === "Pending" || res.status === "Diproses")
-    );
+    const isAlreadyBooked = allReservasiData.some(res => {
+        const cleanResPlat = (res.platNomor || '').toUpperCase().replace(/\s+/g, '');
+        const isSamePlat = cleanResPlat === cleanInputPlat;
+        const isSameDate = res.tanggalReservasi === inputTgl;
+        const isActiveStatus = (res.status === "Pending" || res.status === "Diproses" || res.status === "ACC");
+        
+        return isSamePlat && isSameDate && isActiveStatus;
+    });
 
     if (isAlreadyBooked) {
-        alert(`⚠️ Plat nomor ${inputPlat} sudah memiliki jadwal reservasi aktif pada tanggal ${inputTgl}.\nSilakan tunggu proses dari bengkel atau pilih tanggal lain.`);
-        return; // Menghentikan proses agar tidak tersimpan ke Firebase
+        alert(`⚠️ MAAF, RESERVASI GAGAL!\n\nPlat nomor ${inputPlat} sudah memiliki jadwal reservasi aktif pada tanggal ${inputTgl}.\n\nSilakan pilih tanggal lain atau hubungi bengkel jika ada keperluan khusus.`);
+        return;
     }
 
-    // 4. BUAT OBJEK DATA (Ditaruh setelah semua validasi LULUS)
+    // 6. BUAT OBJEK DATA RESERVASI
     const dataReservasi = {
         nama: document.getElementById("nama").value,
         whatsapp: document.getElementById("whatsapp").value,
@@ -211,15 +279,24 @@ formReservasi.addEventListener("submit", (e) => {
         status: "Pending"
     };
 
-    // 5. KIRIM KE FIREBASE
+    // 7. KIRIM KE FIREBASE & TAMPILKAN LAYAR SUKSES
     push(reservasiRef, dataReservasi)
         .then(() => {
-            alert(`🎉 Reservasi Berhasil Terkirim!\nJadwal: ${dataReservasi.tanggalReservasi} jam ${dataReservasi.jamServis}.\nPihak Kusuma Motors akan menghubungi Anda via WhatsApp.`);
-            formReservasi.reset();
-            updateTanggalBerdasarkanLayanan(layananSelect.value);
-            statusLokasi.innerText = "Lokasi belum diambil";
-            latitude = null;
-            longitude = null;
+            const formEl = document.getElementById("formReservasi");
+            const succEl = document.getElementById("successScreen");
+
+            if (formEl) formEl.style.display = "none";
+            if (succEl) succEl.style.display = "block";
+
+            const elPlat = document.getElementById("succPlat");
+            const elLayanan = document.getElementById("succLayanan");
+            const elJadwal = document.getElementById("succJadwal");
+
+            if (elPlat) elPlat.innerText = dataReservasi.platNomor;
+            if (elLayanan) elLayanan.innerText = dataReservasi.layanan;
+            if (elJadwal) elJadwal.innerText = `${dataReservasi.tanggalReservasi} | Jam ${dataReservasi.jamServis}`;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         })
         .catch((error) => {
             alert("Gagal mengirim reservasi: " + error.message);

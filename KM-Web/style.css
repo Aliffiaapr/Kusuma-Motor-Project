@@ -77,6 +77,19 @@ input:focus, select:focus, textarea:focus {
     border-color: #2563eb;
 }
 
+/* Samakan background & warna input tanggal dengan dropdown select */
+#tanggalReservasi {
+    background-color: #f3f4f6;
+    color: #1f2937;
+}
+
+/* Styling teks placeholder '-- Pilih Tanggal Servis --' agar sama persis seperti dropdown jam */
+#tanggalReservasi::placeholder {
+    color: #1f2937;
+    opacity: 1;
+    font-size: 13px;
+}
+
 .uppercase {
     text-transform: uppercase;
 }

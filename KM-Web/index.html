@@ -40,16 +40,15 @@
                 </div>
             </div>
 
-            <!-- 1. PILIH LAYANAN TERLEBIH DAHULU -->
             <div class="form-group">
                 <label for="layanan">Pilih Layanan</label>
                 <select id="layanan" required>
-                    <option value="Home Service">Home Service (Servis di Rumah - H+1)</option>
+                    <option value="" disabled selected>-- Pilih Jenis Layanan --</option>
                     <option value="On-Site">On-Site (Datang ke Bengkel)</option>
+                    <option value="Home Service">Home Service</option>
                 </select>
             </div>
 
-            <!-- Fitur Location-Based Service (GPS) -->
             <div id="sectionLokasi" class="lokasi-box">
                 <label>Lokasi Home Service (GPS):</label>
                 <button type="button" id="btnLokasi" class="btn-secondary">
@@ -58,11 +57,10 @@
                 <p id="statusLokasi">Lokasi belum diambil</p>
             </div>
 
-            <!-- 2. TANGGAL DAN JAM SERVIS (MENYESUAIKAN DENGAN LAYANAN) -->
             <div class="form-row">
                 <div class="form-group">
                     <label for="tanggalReservasi">Tanggal Servis</label>
-                    <input type="date" id="tanggalReservasi" required>
+                    <input type="text" id="tanggalReservasi" placeholder="-- Pilih Tanggal Servis --" onfocus="(this.type='date')" onblur="if(!this.value) this.type='text'" required>
                 </div>
                 <div class="form-group">
                     <label for="jamServis">Jam Servis</label>
@@ -81,6 +79,44 @@
                 Kirim Reservasi Sekarang
             </button>
         </form>
+
+        <!-- LAYAR KONFIRMASI BERHASIL -->
+        <div id="successScreen" style="display: none; text-align: center; padding: 20px 10px;">
+            <div style="font-size: 56px; margin-bottom: 8px;">🎉</div>
+            <h2 style="color: #16a34a; font-weight: bold; font-size: 20px; margin-bottom: 8px;">
+                RESERVASI BERHASIL TERKIRIM!
+            </h2>
+            <p style="color: #4b5563; font-size: 13px; margin-bottom: 20px; line-height: 1.5;">
+                Terima kasih, data reservasi Anda telah kami terima.<br>Pihak <strong>Kusuma Motors</strong> akan segera mengonfirmasi via WhatsApp.
+            </p>
+
+            <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; margin-bottom: 20px; text-align: left;">
+                <p style="margin: 4px 0; font-size: 13px; color: #333;"><strong>Plat Nomor:</strong> <span id="succPlat">-</span></p>
+                <p style="margin: 4px 0; font-size: 13px; color: #333;"><strong>Layanan:</strong> <span id="succLayanan">-</span></p>
+                <p style="margin: 4px 0; font-size: 13px; color: #333;"><strong>Jadwal:</strong> <span id="succJadwal">-</span></p>
+            </div>
+
+            <button id="btnReservasiLagi" type="button" class="btn-primary" style="background-color: #0284c7;">
+                + Reservasi Mobil Lain / Kembali
+            </button>
+        </div>
+
+        <!-- LAYAR NOTIFIKASI BENGKEL LIBUR / TUTUP -->
+        <div id="closedScreen" style="display: none; text-align: center; padding: 20px 10px;">
+            <div style="font-size: 56px; margin-bottom: 8px;">🛑</div>
+            <h2 style="color: #dc2626; font-weight: bold; font-size: 20px; margin-bottom: 8px;">
+                BENGKEL SEDANG LIBUR / TUTUP
+            </h2>
+            <p style="color: #4b5563; font-size: 13px; margin-bottom: 20px; line-height: 1.5;">
+                Mohon maaf, saat ini <strong>Kusuma Motors</strong> sedang tidak beroperasional.<br>
+                Anda tetap dapat melakukan reservasi untuk jadwal hari berikutnya.
+            </p>
+
+            <button id="btnLanjutkanReservasi" type="button" class="btn-primary" style="background-color: #0284c7;">
+                + Lanjutkan Reservasi
+            </button>
+        </div>
+
     </div>
 
     <script type="module" src="script.js"></script>
