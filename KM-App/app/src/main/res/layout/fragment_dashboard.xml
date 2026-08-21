@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#E8F1F5"
-    android:padding="16dp">
+    android:background="#F0F8FF">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -15,44 +14,37 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="16dp">
 
             <!-- Header Bengkel -->
-            <RelativeLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@android:color/white"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="KUSUMA GROUP"
-                    android:textColor="@android:color/black"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-            </RelativeLayout>
+                android:text="KUSUMA MOTORS"
+                android:textColor="#000000"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
             <!-- Tanggal Hari Ini -->
             <TextView
                 android:id="@+id/tvCurrentDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="4dp"
                 android:text="Senin, 12 Januari 2026"
-                android:textColor="@android:color/black"
-                android:textSize="14sp"
+                android:textColor="#555555"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <!-- Title -->
+            <!-- Subtitle -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
                 android:text="Antrean Hari Ini"
-                android:textColor="@android:color/black"
-                android:textSize="16sp"
+                android:textColor="#000000"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <!-- Filter Chips Group 1: Status -->
@@ -103,7 +95,7 @@
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:scrollbars="none">
 
                 <com.google.android.material.chip.ChipGroup
@@ -139,16 +131,17 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- FAB Melayang Tambah Antrean -->
+    <!-- FAB Tambah Antrean -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAddAntrean"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
-        android:layout_margin="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="80dp"
         android:contentDescription="Tambah Antrean Manual"
-        app:backgroundTint="#2196F3"
+        app:backgroundTint="#0284C7"
         app:srcCompat="@android:drawable/ic_input_add"
         app:tint="@android:color/white" />
 

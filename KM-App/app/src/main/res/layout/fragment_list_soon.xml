@@ -19,74 +19,135 @@
         android:textSize="20sp"
         android:textStyle="bold" />
 
-    <!-- Calendar Strip Box -->
-    <androidx.cardview.widget.CardView
+    <!-- Baris Search & Dropdown Filter Bulan -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="12dp"
-        app:cardBackgroundColor="#FFFFFF"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="2dp">
+        android:layout_marginBottom="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
+        <!-- Search Bar -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="1dp">
 
-            <!-- Month Header + Navigation -->
-            <RelativeLayout
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp">
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="12dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@android:drawable/ic_menu_search"
+                    app:tint="#888888" />
+
+                <EditText
+                    android:id="@+id/etSearchSoon"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@null"
+                    android:hint="Cari H 4444 GJ / Nama"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:paddingStart="8dp"
+                    android:textColor="#000000"
+                    android:textColorHint="#888888"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Dropdown Filter Bulan (Persis Seperti Riwayat) -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/btnFilterBulanSoon"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:foreground="?attr/selectableItemBackground"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="1dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
 
                 <TextView
-                    android:id="@+id/tvBulanTahun"
+                    android:id="@+id/tvFilterBulanText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:text="MEI 2026"
-                    android:textColor="#000000"
-                    android:textSize="16sp"
+                    android:text="Semua Bulan"
+                    android:textColor="#333333"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:orientation="horizontal">
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginStart="6dp"
+                    android:src="@android:drawable/arrow_down_float"
+                    app:tint="#333333" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
 
-                    <ImageButton
-                        android:id="@+id/btnPrevMonth"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@android:drawable/ic_media_previous"
-                        app:tint="#333333" />
+    </LinearLayout>
 
-                    <ImageButton
-                        android:id="@+id/btnNextMonth"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@android:drawable/ic_media_next"
-                        app:tint="#333333" />
-                </LinearLayout>
-            </RelativeLayout>
+    <!-- Chip Filter Status (Semua, ACC, Soon, Ditunda) -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:scrollbars="none">
 
-            <!-- RecyclerView Tanggal Horizontal -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvCalendarStrip"
-                android:layout_width="match_parent"
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAll"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                tools:listitem="@layout/item_calendar_day" />
-        </LinearLayout>
-    </androidx.cardview.widget.CardView>
+                android:checked="true"
+                android:text="Semua" />
 
-    <!-- RecyclerView Antrean Grouped By Date -->
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipACC"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ACC" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSoon"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Soon" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipDitunda"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ditunda" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <!-- RecyclerView Antrean Soon -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvListSoon"
         android:layout_width="match_parent"

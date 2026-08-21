@@ -72,7 +72,7 @@ class DashboardFragment : Fragment() {
                 if (statusBaru == "Selesai") {
                     showDialogKonfirmasiSelesai(itemAntrean)
                 } else {
-                    updateStatusAntreanInFirebase(itemAntrean.id, statusBaru)
+                    updateStatusAntrean(itemAntrean, statusBaru)
                 }
             }
         )
@@ -124,7 +124,18 @@ class DashboardFragment : Fragment() {
                     val item = data.getValue(Antrean::class.java)
                     if (item != null) {
                         item.id = data.key ?: ""
+
+                        // Filter khusus antrean hari ini
                         if (item.tanggalReservasi == todayDate) {
+
+                            // CONVERT STATUS AUTOMATICALLY: Reset "ACC" / "Soon" dari List Soon menjadi "Pending"
+                            if (item.status == "ACC" || item.status == "Soon") {
+                                item.status = "Pending"
+                                if (item.id.isNotEmpty()) {
+                                    dbRef.child(item.id).child("status").setValue("Pending")
+                                }
+                            }
+
                             listHariIni.add(item)
                         }
                     }
@@ -136,16 +147,29 @@ class DashboardFragment : Fragment() {
             }
 
             override fun onCancelled(error: DatabaseError) {
-                Toast.makeText(requireContext(), "Gagal memuat data: ${error.message}", Toast.LENGTH_SHORT).show()
+                if (isAdded && context != null) {
+                    Toast.makeText(requireContext(), "Gagal memuat data: ${error.message}", Toast.LENGTH_SHORT).show()
+                }
             }
         })
     }
 
     // 5. Update Status di Firebase
-    private fun updateStatusAntreanInFirebase(antreanId: String, statusBaru: String) {
-        if (antreanId.isEmpty()) return
-        val dbRef = FirebaseDatabase.getInstance().getReference("reservasi").child(antreanId)
-        dbRef.child("status").setValue(statusBaru)
+    private fun updateStatusAntrean(antrean: Antrean, statusBaru: String) {
+        if (antrean.id.isEmpty()) return
+
+        val dbRef = FirebaseDatabase.getInstance().getReference("reservasi")
+        dbRef.child(antrean.id).child("status").setValue(statusBaru)
+            .addOnSuccessListener {
+                if (isAdded && context != null) {
+                    Toast.makeText(requireContext(), "Status diperbarui ke $statusBaru", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .addOnFailureListener {
+                if (isAdded && context != null) {
+                    Toast.makeText(requireContext(), "Gagal memperbarui status", Toast.LENGTH_SHORT).show()
+                }
+            }
     }
 
     // 6. Update Angka Badge Chip
@@ -283,13 +307,13 @@ class DashboardFragment : Fragment() {
         bindingDialog.btnBatalSelesai.setOnClickListener { dialog.dismiss() }
         bindingDialog.btnKonfirmasiSelesai.setOnClickListener {
             dialog.dismiss()
-            updateStatusAntreanInFirebase(item.id, "Selesai")
+            updateStatusAntrean(item, "Selesai")
         }
 
         dialog.show()
     }
 
-    // 10. Dialog Tambah Antrean Manual
+    // 10. Dialog Tambah Antrean Manual (Dengan Proteksi Jam Penuh & Plat Duplikat)
     private fun showDialogTambahAntrean() {
         val dialogBinding = DialogTambahAntreanBinding.inflate(layoutInflater)
         val builder = AlertDialog.Builder(requireContext())
@@ -302,38 +326,77 @@ class DashboardFragment : Fragment() {
         var selectedDateFormatted = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(calendar.time)
         var selectedTimeFormatted = ""
 
+        // 1. Pilih Tanggal
         dialogBinding.btnPilihTanggal.setOnClickListener {
             val datePickerDialog = DatePickerDialog(requireContext(), { _, year, month, dayOfMonth ->
                 calendar.set(year, month, dayOfMonth)
                 selectedDateFormatted = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(calendar.time)
                 val displayDate = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(calendar.time)
                 dialogBinding.btnPilihTanggal.text = "$displayDate ▼"
+
+                // Reset jam jika tanggal diubah agar user memilih jam baru yang sesuai tanggal tersebut
+                selectedTimeFormatted = ""
+                dialogBinding.btnPilihJam.text = "Pilih Jam Service ▼"
             }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
 
             datePickerDialog.datePicker.minDate = System.currentTimeMillis() - 1000
             datePickerDialog.show()
         }
 
+        // 2. Pilih Jam (Hanya Menampilkan Jam yang Masih Kosong)
         dialogBinding.btnPilihJam.setOnClickListener {
             val settingsRef = FirebaseDatabase.getInstance().getReference("settings/jamOperasional")
+            val reservasiRef = FirebaseDatabase.getInstance().getReference("reservasi")
 
-            settingsRef.get().addOnSuccessListener { snapshot ->
+            // Ambil master jam dari settings
+            settingsRef.get().addOnSuccessListener { snapshotSettings ->
                 val listJam = mutableListOf<String>()
-                for (child in snapshot.children) {
+                for (child in snapshotSettings.children) {
                     child.getValue(String::class.java)?.let { listJam.add(it) }
                 }
 
-                if (listJam.isNotEmpty()) {
-                    val slotJamArray = listJam.toTypedArray()
+                if (listJam.isEmpty()) {
+                    Toast.makeText(requireContext(), "Jam operasional belum diatur di Setting", Toast.LENGTH_SHORT).show()
+                    return@addOnSuccessListener
+                }
+
+                // Ambil daftar jam yang SUDAH DIBOOKING pada tanggal terpilih
+                reservasiRef.get().addOnSuccessListener { snapshotReservasi ->
+                    val bookedHours = HashSet<String>()
+                    for (child in snapshotReservasi.children) {
+                        val tgl = child.child("tanggalReservasi").getValue(String::class.java) ?: ""
+                        val status = child.child("status").getValue(String::class.java) ?: ""
+                        val jam = child.child("jamServis").getValue(String::class.java)
+                            ?: child.child("waktuServis").getValue(String::class.java) ?: ""
+
+                        if (tgl == selectedDateFormatted && status != "Batal" && jam.isNotEmpty()) {
+                            bookedHours.add(jam)
+                        }
+                    }
+
+                    // Tandai jam yang sudah terisi dengan teks "(Penuh)"
+                    val displayArray = listJam.map { jam ->
+                        if (bookedHours.contains(jam)) "$jam (Sudah Di-booking)" else jam
+                    }.toTypedArray()
+
                     AlertDialog.Builder(requireContext())
-                        .setTitle("Pilih Jam Service")
-                        .setItems(slotJamArray) { _, which ->
-                            selectedTimeFormatted = slotJamArray[which]
-                            dialogBinding.btnPilihJam.text = "$selectedTimeFormatted ▼"
+                        .setTitle("Pilih Jam Service ($selectedDateFormatted)")
+                        .setItems(displayArray) { _, which ->
+                            val chosenJam = listJam[which]
+                            if (bookedHours.contains(chosenJam)) {
+                                Toast.makeText(
+                                    requireContext(),
+                                    "⚠️ Jam $chosenJam sudah di-booking antrean lain! Silakan pilih jam lain.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            } else {
+                                selectedTimeFormatted = chosenJam
+                                dialogBinding.btnPilihJam.text = "$selectedTimeFormatted ▼"
+                            }
                         }
                         .show()
-                } else {
-                    Toast.makeText(requireContext(), "Jam operasional belum diatur di Setting", Toast.LENGTH_SHORT).show()
+                }.addOnFailureListener {
+                    Toast.makeText(requireContext(), "Gagal memeriksa jadwal", Toast.LENGTH_SHORT).show()
                 }
             }.addOnFailureListener {
                 Toast.makeText(requireContext(), "Gagal mengambil data jam operasional", Toast.LENGTH_SHORT).show()
@@ -343,6 +406,7 @@ class DashboardFragment : Fragment() {
         dialogBinding.btnClose.setOnClickListener { dialog.dismiss() }
         dialogBinding.btnBatal.setOnClickListener { dialog.dismiss() }
 
+        // 3. Simpan Antrean Manual
         dialogBinding.btnSimpan.setOnClickListener {
             val plat = dialogBinding.etPlatNomor.text.toString().trim()
             val nama = dialogBinding.etNama.text.toString().trim()
@@ -364,25 +428,69 @@ class DashboardFragment : Fragment() {
             }
 
             val dbRef = FirebaseDatabase.getInstance().getReference("reservasi")
-            val newKey = dbRef.push().key ?: System.currentTimeMillis().toString()
-            val currentTime = SimpleDateFormat("dd/M/yyyy, HH.mm.ss", Locale.getDefault()).format(Date())
 
-            val dataAntrean = HashMap<String, Any>()
-            dataAntrean["namaPelanggan"] = nama
-            dataAntrean["nomorWhatsapp"] = wa.ifEmpty { "-" }
-            dataAntrean["platNomor"] = plat
-            dataAntrean["jenisUnit"] = unit.ifEmpty { "-" }
-            dataAntrean["waktuServis"] = selectedTimeFormatted
-            dataAntrean["layanan"] = "On-Site"
-            dataAntrean["status"] = "Pending"
-            dataAntrean["catatan"] = keluhan.ifEmpty { "Service Rutin" }
-            dataAntrean["alamat"] = "-"
-            dataAntrean["tanggalReservasi"] = selectedDateFormatted
-            dataAntrean["waktuDibuat"] = currentTime
+            // Validasi Akhir: Pengecekan Duplikasi Plat & Jam Terisi di Firebase
+            dbRef.get().addOnSuccessListener { snapshot ->
+                val cleanInputPlat = plat.uppercase(Locale.getDefault()).replace("\\s+".toRegex(), "")
+                var isJamBooked = false
+                var isPlatBooked = false
 
-            dbRef.child(newKey).setValue(dataAntrean).addOnSuccessListener {
-                dialog.dismiss()
-                showSuccessDialog("Antrian berhasil di\ntambahkan !")
+                for (child in snapshot.children) {
+                    val tgl = child.child("tanggalReservasi").getValue(String::class.java) ?: ""
+                    val status = child.child("status").getValue(String::class.java) ?: ""
+                    val jam = child.child("jamServis").getValue(String::class.java)
+                        ?: child.child("waktuServis").getValue(String::class.java) ?: ""
+                    val resPlat = (child.child("platNomor").getValue(String::class.java) ?: "")
+                        .uppercase(Locale.getDefault()).replace("\\s+".toRegex(), "")
+
+                    if (tgl == selectedDateFormatted && status != "Batal") {
+                        if (jam.equals(selectedTimeFormatted, ignoreCase = true)) {
+                            isJamBooked = true
+                        }
+                        if (resPlat == cleanInputPlat) {
+                            isPlatBooked = true
+                        }
+                    }
+                }
+
+                if (isJamBooked) {
+                    Toast.makeText(requireContext(), "⚠️ Jam $selectedTimeFormatted pada tanggal ini sudah di-booking!", Toast.LENGTH_LONG).show()
+                    return@addOnSuccessListener
+                }
+
+                if (isPlatBooked) {
+                    AlertDialog.Builder(requireContext())
+                        .setTitle("⚠️ Plat Nomor Sudah Terdaftar")
+                        .setMessage("Plat nomor $plat sudah memiliki jadwal antrean aktif pada tanggal $selectedDateFormatted.\n\nSilakan periksa kembali atau pilih tanggal lain.")
+                        .setPositiveButton("Mengerti", null)
+                        .show()
+                    return@addOnSuccessListener
+                }
+
+                // Lulus Pengecekan -> Simpan Data
+                val newKey = dbRef.push().key ?: System.currentTimeMillis().toString()
+                val currentTime = SimpleDateFormat("dd/M/yyyy, HH.mm.ss", Locale.getDefault()).format(Date())
+
+                val dataAntrean = HashMap<String, Any>()
+                dataAntrean["namaPelanggan"] = nama
+                dataAntrean["nomorWhatsapp"] = wa.ifEmpty { "-" }
+                dataAntrean["platNomor"] = plat
+                dataAntrean["jenisUnit"] = unit.ifEmpty { "-" }
+                dataAntrean["waktuServis"] = selectedTimeFormatted
+                dataAntrean["jamServis"] = selectedTimeFormatted
+                dataAntrean["layanan"] = "On-Site"
+                dataAntrean["status"] = "Pending"
+                dataAntrean["catatan"] = keluhan.ifEmpty { "Service Rutin" }
+                dataAntrean["alamat"] = "-"
+                dataAntrean["tanggalReservasi"] = selectedDateFormatted
+                dataAntrean["waktuDibuat"] = currentTime
+
+                dbRef.child(newKey).setValue(dataAntrean).addOnSuccessListener {
+                    dialog.dismiss()
+                    showSuccessDialog("Antrian berhasil di\ntambahkan !")
+                }
+            }.addOnFailureListener {
+                Toast.makeText(requireContext(), "Gagal menyimpan data antrean", Toast.LENGTH_SHORT).show()
             }
         }
 

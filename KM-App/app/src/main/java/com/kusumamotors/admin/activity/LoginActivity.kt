@@ -35,7 +35,7 @@ class LoginActivity : AppCompatActivity() {
                 }
                 // Validasi Akun Dummy Admin
                 username == "admin" && password == "admin123" -> {
-                    Toast.makeText(this, "Login Berhasil! Selamat Datang Admin.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Login Berhasil! Selamat Datang.", Toast.LENGTH_SHORT).show()
                     val intent = Intent(this, MainActivity::class.java)
                     startActivity(intent)
                     finish()

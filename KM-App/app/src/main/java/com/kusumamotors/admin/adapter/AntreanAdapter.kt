@@ -31,7 +31,7 @@ class AntreanAdapter(
         val item = listAntrean[position]
 
         with(holder.binding) {
-            // 1. Tampilkan Plat & Nama (Gunakan displayNama agar membaca 'nama' dari web & 'namaPelanggan' manual)
+            // 1. Tampilkan Plat & Nama
             tvPlatDanNama.text = "${item.platNomor} - ${item.displayNama}"
 
             // 2. Tampilkan Tanggal + Jam + Layanan
@@ -66,9 +66,9 @@ class AntreanAdapter(
                 onItemClick(item)
             }
 
-            // Klik Badge Status -> Tampilkan Dropdown Popup Menu
+            // Klik Badge Status -> Tampilkan Dropdown Popup Menu (Gunakan view.context agar tidak crash)
             btnStatusBadge.setOnClickListener { view ->
-                val popup = PopupMenu(context, view)
+                val popup = PopupMenu(view.context, view)
                 popup.menu.add("Pending")
                 popup.menu.add("Diproses")
                 popup.menu.add("Ditunda")

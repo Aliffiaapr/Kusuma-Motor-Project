@@ -5,9 +5,12 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
@@ -29,6 +32,10 @@ class ListSoonFragment : Fragment() {
     private lateinit var adapterSoon: ListSoonAdapter
     private val masterListSoon = mutableListOf<Antrean>()
 
+    private var selectedMonthFilter: String = "Semua" // YYYY-MM atau "Semua"
+    private var searchQuery: String = ""
+    private var selectedStatusFilter: String = "Semua"
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -42,12 +49,12 @@ class ListSoonFragment : Fragment() {
 
         dbRefReservasi = FirebaseDatabase.getInstance().getReference("reservasi")
 
-        setupRecyclerView()
-        setupCalendarHeader()
+        setupRecyclerViewSoon()
+        setupSearchAndFilters()
         fetchListSoonFromFirebase()
     }
 
-    private fun setupRecyclerView() {
+    private fun setupRecyclerViewSoon() {
         adapterSoon = ListSoonAdapter(
             context = requireContext(),
             onItemClick = { antrean -> showDialogDetailListSoon(antrean) },
@@ -57,9 +64,60 @@ class ListSoonFragment : Fragment() {
         binding.rvListSoon.adapter = adapterSoon
     }
 
-    private fun setupCalendarHeader() {
-        val sdfBulan = SimpleDateFormat("MMMM yyyy", Locale("id", "ID"))
-        binding.tvBulanTahun.text = sdfBulan.format(Date()).uppercase()
+    private fun setupSearchAndFilters() {
+        // 1. TextWatcher Search Bar
+        binding.etSearchSoon.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                searchQuery = s.toString().trim().lowercase()
+                applyCombinedFilters()
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
+        // 2. Dropdown Filter Bulan (Persis Seperti Riwayat)
+        binding.btnFilterBulanSoon.setOnClickListener { view ->
+            val popup = PopupMenu(requireContext(), view)
+            popup.menu.add("Semua Bulan")
+
+            val bulanMap = LinkedHashMap<String, String>() // Key: Label (Jan 2026), Value: YYYY-MM
+            val cal = Calendar.getInstance()
+            val sdfKey = SimpleDateFormat("yyyy-MM", Locale.getDefault())
+            val sdfLabel = SimpleDateFormat("MMM yyyy", Locale("id", "ID"))
+
+            for (i in 0..11) {
+                cal.set(Calendar.MONTH, i)
+                val key = sdfKey.format(cal.time)
+                val label = sdfLabel.format(cal.time)
+                bulanMap[label] = key
+                popup.menu.add(label)
+            }
+
+            popup.setOnMenuItemClickListener { menuItem ->
+                val title = menuItem.title.toString()
+                if (title == "Semua Bulan") {
+                    selectedMonthFilter = "Semua"
+                    binding.tvFilterBulanText.text = "Semua Bulan"
+                } else {
+                    selectedMonthFilter = bulanMap[title] ?: "Semua"
+                    binding.tvFilterBulanText.text = title
+                }
+                applyCombinedFilters()
+                true
+            }
+            popup.show()
+        }
+
+        // 3. Chip Filter Status (Semua, ACC, Soon, Ditunda)
+        binding.chipGroupStatus.setOnCheckedChangeListener { _, checkedId ->
+            selectedStatusFilter = when (checkedId) {
+                binding.chipACC.id -> "ACC"
+                binding.chipSoon.id -> "Soon"
+                binding.chipDitunda.id -> "Ditunda"
+                else -> "Semua"
+            }
+            applyCombinedFilters()
+        }
     }
 
     private fun fetchListSoonFromFirebase() {
@@ -68,40 +126,77 @@ class ListSoonFragment : Fragment() {
 
         dbRefReservasi.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
+                if (!isAdded) return
+
                 masterListSoon.clear()
                 for (child in snapshot.children) {
                     val item = child.getValue(Antrean::class.java)
                     if (item != null) {
                         item.id = child.key ?: ""
-
                         // Kriteria List Soon: Tanggal Reservasi > Hari Ini (H+1 dan seterusnya)
                         if (item.tanggalReservasi > strHariIni) {
                             masterListSoon.add(item)
                         }
                     }
                 }
-
-                // Urutkan berdasarkan tanggal & jam
-                masterListSoon.sortBy { "${it.tanggalReservasi} ${it.displayJam}" }
-                adapterSoon.submitList(masterListSoon)
+                applyCombinedFilters()
             }
 
             override fun onCancelled(error: DatabaseError) {
-                Toast.makeText(requireContext(), "Gagal memuat data", Toast.LENGTH_SHORT).show()
+                if (isAdded && context != null) {
+                    Toast.makeText(requireContext(), "Gagal memuat data", Toast.LENGTH_SHORT).show()
+                }
             }
         })
+    }
+
+    // GABUNGAN 3 FILTER: SEARCH + BULAN + CHIP STATUS
+    private fun applyCombinedFilters() {
+        var filteredList = masterListSoon.toList()
+
+        // 1. Filter Bulan
+        if (selectedMonthFilter != "Semua") {
+            filteredList = filteredList.filter { it.tanggalReservasi.startsWith(selectedMonthFilter) }
+        }
+
+        // 2. Filter Search Plat / Nama
+        if (searchQuery.isNotEmpty()) {
+            filteredList = filteredList.filter {
+                it.platNomor.lowercase().contains(searchQuery) ||
+                        it.displayNama.lowercase().contains(searchQuery)
+            }
+        }
+
+        // 3. Filter Chip Status
+        if (selectedStatusFilter != "Semua") {
+            filteredList = filteredList.filter { item ->
+                val statusNormalized = when (item.status) {
+                    "ACC", "Diproses", "Selesai" -> "ACC"
+                    "Ditunda", "Batal" -> "Ditunda"
+                    else -> "Soon"
+                }
+                statusNormalized == selectedStatusFilter
+            }
+        }
+
+        // Urutkan Tanggal -> Jam Servis
+        val sortedList = filteredList.sortedWith(
+            compareBy<Antrean> { it.tanggalReservasi }.thenBy { it.displayJam }
+        )
+        adapterSoon.submitList(sortedList)
     }
 
     private fun updateStatusFirebase(antrean: Antrean, statusBaru: String) {
         if (antrean.id.isNotEmpty()) {
             dbRefReservasi.child(antrean.id).child("status").setValue(statusBaru)
                 .addOnSuccessListener {
-                    Toast.makeText(requireContext(), "Status diperbarui ke $statusBaru", Toast.LENGTH_SHORT).show()
+                    if (isAdded && context != null) {
+                        Toast.makeText(requireContext(), "Status diperbarui ke $statusBaru", Toast.LENGTH_SHORT).show()
+                    }
                 }
         }
     }
 
-    // DIALOG DETAIL SESUAI SKETSA FIGMA
     private fun showDialogDetailListSoon(item: Antrean) {
         val dialogBinding = DialogDetailAntreanBinding.inflate(layoutInflater)
         val dialog = AlertDialog.Builder(requireContext())

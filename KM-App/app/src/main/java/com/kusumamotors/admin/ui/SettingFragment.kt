@@ -2,7 +2,10 @@ package com.kusumamotors.admin.ui
 
 import android.app.AlertDialog
 import android.app.TimePickerDialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentValues
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -16,10 +19,12 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
+import com.kusumamotors.admin.R
 import com.kusumamotors.admin.databinding.DialogKonfirmasiUbahQrBinding
 import com.kusumamotors.admin.databinding.DialogLogoutBinding
 import com.kusumamotors.admin.databinding.DialogQrCodeBinding
@@ -38,7 +43,8 @@ class SettingFragment : Fragment() {
     private var _binding: FragmentSettingBinding? = null
     private val binding get() = _binding!!
 
-    private val dbRefSettings = FirebaseDatabase.getInstance().getReference("settings")
+    private lateinit var dbRefSettings: DatabaseReference
+    private var settingsListener: ValueEventListener? = null
     private var currentQrBitmap: Bitmap? = null
 
     override fun onCreateView(
@@ -52,12 +58,11 @@ class SettingFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        setupTanggalHariIni()
-        loadSettingsFromFirebase()
+        dbRefSettings = FirebaseDatabase.getInstance().getReference("settings")
 
-        binding.switchStatusOperasional.setOnCheckedChangeListener { _, isChecked ->
-            updateUIState(isChecked)
-        }
+        setupTanggalHariIni()
+        setupFontSizeOptions()
+        loadSettingsFromFirebase()
 
         binding.btnJamBuka.setOnClickListener { showTimePicker(isJamBuka = true) }
         binding.btnJamTutup.setOnClickListener { showTimePicker(isJamBuka = false) }
@@ -72,6 +77,33 @@ class SettingFragment : Fragment() {
     private fun setupTanggalHariIni() {
         val dateFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
         binding.tvTanggalSetting.text = dateFormat.format(Date())
+    }
+
+    // --- FITUR PENGATURAN UKURAN FONT APLIKASI ---
+    private fun setupFontSizeOptions() {
+        val prefs = requireActivity().getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+        val currentScale = prefs.getFloat("font_scale", 1.0f)
+
+        when (currentScale) {
+            0.85f -> binding.chipFontKecil.isChecked = true
+            1.15f -> binding.chipFontBesar.isChecked = true
+            else -> binding.chipFontNormal.isChecked = true
+        }
+
+        binding.chipGroupFontSize.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (checkedIds.isEmpty()) return@setOnCheckedStateChangeListener
+
+            val selectedScale = when (checkedIds[0]) {
+                R.id.chipFontKecil -> 0.85f
+                R.id.chipFontBesar -> 1.15f
+                else -> 1.0f
+            }
+
+            if (selectedScale != currentScale) {
+                prefs.edit().putFloat("font_scale", selectedScale).apply()
+                requireActivity().recreate()
+            }
+        }
     }
 
     private fun showTimePicker(isJamBuka: Boolean) {
@@ -95,21 +127,37 @@ class SettingFragment : Fragment() {
     }
 
     private fun loadSettingsFromFirebase() {
-        dbRefSettings.addValueEventListener(object : ValueEventListener {
+        // Cabut listener lama jika ada
+        settingsListener?.let { dbRefSettings.removeEventListener(it) }
+
+        settingsListener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                if (!isAdded) return
-                val isBuka = snapshot.child("isOpen").getValue(Boolean::class.java) ?: true
+                if (!isAdded || _binding == null) return
+
+                val isBuka = snapshot.child("isOpen").getValue(Boolean::class.java) ?: false
                 val jamBuka = snapshot.child("jamBuka").getValue(String::class.java) ?: "07:00"
                 val jamTutup = snapshot.child("jamTutup").getValue(String::class.java) ?: "16:00"
+
+                // Matikan listener sementara agar tidak terpicu animasi berulang saat mengisi data
+                binding.switchStatusOperasional.setOnCheckedChangeListener(null)
 
                 binding.switchStatusOperasional.isChecked = isBuka
                 binding.btnJamBuka.text = jamBuka
                 binding.btnJamTutup.text = jamTutup
                 updateUIState(isBuka)
+
+                // Pasang kembali listener khusus untuk klik manual dari Admin
+                binding.switchStatusOperasional.setOnCheckedChangeListener { _, isChecked ->
+                    updateUIState(isChecked)
+                    // Simpan status Buka/Libur secara langsung ke Firebase
+                    dbRefSettings.child("isOpen").setValue(isChecked)
+                }
             }
 
             override fun onCancelled(error: DatabaseError) {}
-        })
+        }
+
+        dbRefSettings.addValueEventListener(settingsListener!!)
     }
 
     private fun simpanSettingKeFirebase() {
@@ -172,39 +220,38 @@ class SettingFragment : Fragment() {
     // --- FUNGSI SIMPAN GAMBAR QR KE GALERI HP ---
     private fun simpanBitmapKeGaleri(bitmap: Bitmap) {
         val filename = "QR_KusumaMotors_${System.currentTimeMillis()}.jpg"
-        var fos: OutputStream? = null
 
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val resolver = requireContext().contentResolver
-                val contentValues = ContentValues().apply {
-                    put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
-                    put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, "DCIM/KusumaMotors")
-                }
-                val imageUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
-                if (imageUri != null) {
-                    fos = resolver.openOutputStream(imageUri)
-                }
-            } else {
-                val resolver = requireContext().contentResolver
-                val contentValues = ContentValues().apply {
-                    put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
-                    put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
-                }
-                val imageUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
-                if (imageUri != null) {
-                    fos = resolver.openOutputStream(imageUri)
+            val resolver = requireContext().contentResolver
+            val contentValues = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, filename)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    put(MediaStore.Images.Media.RELATIVE_PATH, "DCIM/KusumaMotors")
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
                 }
             }
 
-            fos?.use {
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 100, it)
-                Toast.makeText(requireContext(), "QR Code berhasil disimpan ke Galeri!", Toast.LENGTH_SHORT).show()
+            val savedImageUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+
+            if (savedImageUri != null) {
+                resolver.openOutputStream(savedImageUri)?.use { outputStream ->
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
+                }
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    contentValues.clear()
+                    contentValues.put(MediaStore.Images.Media.IS_PENDING, 0)
+                    resolver.update(savedImageUri, contentValues, null, null)
+                }
+
+                Toast.makeText(requireContext(), "✅ QR Code berhasil disimpan ke Galeri!", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(requireContext(), "Gagal membuat file di Galeri", Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            Toast.makeText(requireContext(), "Gagal menyimpan gambar ke Galeri", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Gagal menyimpan gambar: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -218,15 +265,24 @@ class SettingFragment : Fragment() {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         dbRefSettings.child("qrCode").get().addOnSuccessListener { snapshot ->
-            val link = snapshot.child("link").getValue(String::class.java) ?: "https://kusumamotors.com/booking/default"
+            val link = snapshot.child("link").getValue(String::class.java) ?: "https://kusuma-motors.web.app"
             val updatedAt = snapshot.child("updatedAt").getValue(String::class.java) ?: "12 Jan 2026, 07:45"
 
             bindingDialog.tvLinkBooking.text = link
             bindingDialog.tvTerakhirDiperbarui.text = "Terakhir di perbarui $updatedAt"
 
-            // Generate Bitmap QR Asli
             currentQrBitmap = generateQRCodeBitmap(link)
             bindingDialog.imgQrCode.setImageBitmap(currentQrBitmap)
+
+            val salinLinkAction = {
+                val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clip = ClipData.newPlainText("Link Booking", link)
+                clipboard.setPrimaryClip(clip)
+                Toast.makeText(requireContext(), "📋 Link booking berhasil disalin!", Toast.LENGTH_SHORT).show()
+            }
+
+            bindingDialog.btnCopyLink.setOnClickListener { salinLinkAction() }
+            bindingDialog.tvLinkBooking.setOnClickListener { salinLinkAction() }
         }
 
         bindingDialog.btnCloseQr.setOnClickListener { dialog.dismiss() }
@@ -246,7 +302,7 @@ class SettingFragment : Fragment() {
         dialog.show()
     }
 
-    // --- DIALOG KONFIRMASI UBAH QR (VALIDASI PASSWORD REAL) ---
+    // --- DIALOG KONFIRMASI UBAH QR ---
     private fun showDialogKonfirmasiUbahQr() {
         val bindingDialog = DialogKonfirmasiUbahQrBinding.inflate(layoutInflater)
         val dialog = AlertDialog.Builder(requireContext())
@@ -266,7 +322,6 @@ class SettingFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            // Validasi Password Asli ke Firebase Database
             dbRefSettings.child("adminPassword").get().addOnSuccessListener { snapshot ->
                 val passwordAsli = snapshot.getValue(String::class.java) ?: "admin123"
 
@@ -348,6 +403,8 @@ class SettingFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        // Hapus listener Firebase saat meninggalkan Fragment agar tidak terjadi penumpukan/geser-geser
+        settingsListener?.let { dbRefSettings.removeEventListener(it) }
         _binding = null
     }
 }

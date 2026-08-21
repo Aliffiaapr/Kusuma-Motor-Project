@@ -10,6 +10,8 @@ import android.widget.PopupMenu
 import androidx.recyclerview.widget.RecyclerView
 import com.kusumamotors.admin.databinding.ItemAntreanSoonBinding
 import com.kusumamotors.admin.model.Antrean
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class ListSoonAdapter(
     private val context: Context,
@@ -33,10 +35,10 @@ class ListSoonAdapter(
         val prevItem = if (position > 0) listAntrean[position - 1] else null
 
         with(holder.binding) {
-            // Pengelompokan Header Tanggal
+            // Pengelompokan Header Tanggal (Format Rapi: Rabu, 19 Agustus 2026)
             if (prevItem == null || prevItem.tanggalReservasi != currentItem.tanggalReservasi) {
                 tvHeaderTanggalGroup.visibility = View.VISIBLE
-                tvHeaderTanggalGroup.text = currentItem.tanggalReservasi
+                tvHeaderTanggalGroup.text = formatHeaderTanggal(currentItem.tanggalReservasi)
             } else {
                 tvHeaderTanggalGroup.visibility = View.GONE
             }
@@ -92,5 +94,21 @@ class ListSoonAdapter(
     fun submitList(newList: List<Antrean>) {
         listAntrean = newList
         notifyDataSetChanged()
+    }
+
+    // HELPER: Mengubah format string "yyyy-MM-dd" menjadi "Hari, d MMMM yyyy"
+    private fun formatHeaderTanggal(tanggalStr: String): String {
+        return try {
+            val sdfInput = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val date = sdfInput.parse(tanggalStr)
+            if (date != null) {
+                val sdfOutput = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
+                sdfOutput.format(date)
+            } else {
+                tanggalStr
+            }
+        } catch (e: Exception) {
+            tanggalStr
+        }
     }
 }
