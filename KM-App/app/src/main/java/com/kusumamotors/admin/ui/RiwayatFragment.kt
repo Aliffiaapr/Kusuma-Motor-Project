@@ -224,6 +224,36 @@ class RiwayatFragment : Fragment() {
 
             tvDetailKeluhan.text = item.displayCatatan.ifEmpty { "-" }
             tvDetailLayanan.text = item.layanan
+            tvDetailKeluhan.visibility = View.GONE
+
+            // 1. Tampilkan Catatan Admin di EditText
+            layoutCatatanAdmin.visibility = View.VISIBLE
+            etDetailCatatanAdmin.setText(item.catatanAdmin)
+            etDetailCatatanAdmin.isEnabled = true
+            btnSimpanCatatanAdmin.visibility = View.VISIBLE
+
+            // Simpan perubahan catatan admin langsung ke Firebase
+            btnSimpanCatatanAdmin.setOnClickListener {
+                val newCatatan = etDetailCatatanAdmin.text.toString().trim()
+                if (item.id.isNotEmpty()) {
+                    dbRefReservasi.child(item.id).child("catatanAdmin").setValue(newCatatan)
+                        .addOnSuccessListener {
+                            item.catatanAdmin = newCatatan
+                            Toast.makeText(requireContext(), "Catatan berhasil diperbarui!", Toast.LENGTH_SHORT).show()
+                        }
+                        .addOnFailureListener {
+                            Toast.makeText(requireContext(), "Gagal memperbarui catatan", Toast.LENGTH_SHORT).show()
+                        }
+                }
+            }
+
+            // 2. Tampilkan Tanggal Reminder jika ada
+            if (item.tanggalReminder.isNotEmpty()) {
+                rowReminder.visibility = View.VISIBLE
+                tvDetailTglReminder.text = item.tanggalReminder
+            } else {
+                rowReminder.visibility = View.GONE
+            }
 
             if (item.isHomeService) {
                 rowAlamat.visibility = View.VISIBLE
@@ -236,8 +266,9 @@ class RiwayatFragment : Fragment() {
                 }
 
                 btnBukaMaps.setOnClickListener {
+                    val labelMaps = "Home Service - ${item.displayNama}"
                     val mapUri = if (item.hasGpsLocation) {
-                        Uri.parse("geo:${item.latitude},${item.longitude}?q=${item.latitude},${item.longitude}(Home Service)")
+                        Uri.parse("geo:${item.latitude},${item.longitude}?q=${item.latitude},${item.longitude}($labelMaps)")
                     } else {
                         Uri.parse("geo:0,0?q=${Uri.encode(item.alamat)}")
                     }
@@ -251,10 +282,31 @@ class RiwayatFragment : Fragment() {
 
             btnCloseDetail.setOnClickListener { dialog.dismiss() }
 
+            // 4. Smart WhatsApp Button
             btnHubungiWa.setOnClickListener {
                 var wa = item.displayWa.replace("[^0-9]".toRegex(), "")
                 if (wa.startsWith("0")) wa = "62" + wa.substring(1)
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://api.whatsapp.com/send?phone=$wa")))
+
+                // Format Tanggal Ke Indonesia secara Otomatis
+                val infoWaktu = try {
+                    val parser = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+                    val formatter = java.text.SimpleDateFormat("EEEE, d MMMM yyyy", java.util.Locale("id", "ID"))
+                    val dateObj = parser.parse(item.tanggalReservasi)
+                    val tglIndo = if (dateObj != null) formatter.format(dateObj) else item.tanggalReservasi
+
+                    if (item.displayJam.isNotEmpty()) "$tglIndo jam ${item.displayJam}" else tglIndo
+                } catch (e: Exception) {
+                    if (item.displayJam.isNotEmpty()) "${item.tanggalReservasi} jam ${item.displayJam}" else item.tanggalReservasi
+                }
+
+                val pesanText = if (item.status == "Selesai" && item.tanggalReminder.isNotEmpty()) {
+                    "Halo Pak/bu ${item.displayNama}, tidak terasa kendaraan ${item.displayUnit} [${item.platNomor}] sudah waktunya servis rutin kembali di Kusuma Motors. Yuk atur jadwal servis kamu!"
+                } else {
+                    "Halo Pak/Bu ${item.displayNama}, kami dari Kusuma Motors ingin mengonfirmasi mengenai reservasi servis untuk kendaraan ${item.displayUnit} [${item.platNomor}]. Apakah benar melakukan reservasi pada $infoWaktu?\n\nMohon konfirmasi: Ya / Tidak"
+                }
+
+                val urlWa = "https://api.whatsapp.com/send?phone=$wa&text=${Uri.encode(pesanText)}"
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(urlWa)))
             }
         }
 

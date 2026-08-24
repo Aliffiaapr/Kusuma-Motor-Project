@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import androidx.recyclerview.widget.RecyclerView
@@ -31,10 +32,10 @@ class AntreanAdapter(
         val item = listAntrean[position]
 
         with(holder.binding) {
-            // 1. Tampilkan Plat & Nama
+            // 1. Plat & Nama
             tvPlatDanNama.text = "${item.platNomor} - ${item.displayNama}"
 
-            // 2. Tampilkan Tanggal + Jam + Layanan
+            // 2. Tanggal, Jam, Layanan
             val jamStr = item.displayJam
             val infoWaktu = if (jamStr.isNotEmpty()) {
                 "${item.tanggalReservasi} ($jamStr)"
@@ -43,30 +44,33 @@ class AntreanAdapter(
             }
             tvWaktuDanLayanan.text = "$infoWaktu | ${item.layanan}"
 
-            // 3. Status Badge Text
-            tvStatusBadge.text = item.status
+            // 3. Tampilkan Keluhan Pelanggan (Selalu Tampil)
+            val keluhanText = item.displayCatatan
+            tvKeluhan.text = if (keluhanText.isNotEmpty()) "Keluhan: $keluhanText" else "Keluhan: -"
 
-            // Pasang background shape dasar
+            // 4. Tampilkan Catatan Admin (Hanya Jika Status Selesai)
+            if (item.status == "Selesai" && item.catatanAdmin.isNotEmpty()) {
+                tvCatatanAdmin.text = "Catatan Admin: ${item.catatanAdmin}"
+                tvCatatanAdmin.visibility = View.VISIBLE
+            } else {
+                tvCatatanAdmin.visibility = View.GONE
+            }
+
+            // 5. Status Badge Text & Warna
+            tvStatusBadge.text = item.status
             btnStatusBadge.setBackgroundResource(R.drawable.bg_badge_rounded)
 
-            // Tentukan warna HEX sesuai status
             val warnaHex = when (item.status) {
-                "Pending" -> "#FBC02D"   // Kuning
-                "Diproses" -> "#4CAF50"  // Hijau
-                "Ditunda" -> "#E53935"   // Merah
-                "Selesai" -> "#2196F3"   // Biru
+                "Pending" -> "#FBC02D"
+                "Diproses" -> "#4CAF50"
+                "Ditunda" -> "#E53935"
+                "Selesai" -> "#2196F3"
                 else -> "#FBC02D"
             }
-
-            // Set warna background dinamis
             btnStatusBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor(warnaHex))
 
-            // Klik Kartu Utama -> Buka Dialog Detail
-            cardAntrean.setOnClickListener {
-                onItemClick(item)
-            }
+            cardAntrean.setOnClickListener { onItemClick(item) }
 
-            // Klik Badge Status -> Tampilkan Dropdown Popup Menu (Gunakan view.context agar tidak crash)
             btnStatusBadge.setOnClickListener { view ->
                 val popup = PopupMenu(view.context, view)
                 popup.menu.add("Pending")
@@ -89,9 +93,5 @@ class AntreanAdapter(
     fun submitList(newList: List<Antrean>) {
         listAntrean = newList
         notifyDataSetChanged()
-    }
-
-    fun updateList(newList: List<Antrean>) {
-        submitList(newList)
     }
 }

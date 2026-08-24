@@ -60,6 +60,7 @@
                     android:textColor="#666666"
                     android:textSize="12sp" />
 
+                <!-- Teks Catatan Admin (Warna Biru Miring & Khusus Catatan Bengkel) -->
                 <TextView
                     android:id="@+id/tvCatatanRiwayat"
                     android:layout_width="wrap_content"
@@ -67,12 +68,13 @@
                     android:layout_marginTop="4dp"
                     android:ellipsize="end"
                     android:maxLines="2"
-                    android:text="Catatan: Service lagi tanggal 5 Maret"
-                    android:textColor="#444444"
-                    android:textSize="12sp" />
+                    android:text="Catatan Admin: -"
+                    android:textColor="#0284C7"
+                    android:textSize="12sp"
+                    android:textStyle="italic" />
             </LinearLayout>
 
-            <!-- Badge Status Statis (Tanpa Panah Dropdown) -->
+            <!-- Badge Status Statis -->
             <TextView
                 android:id="@+id/tvStatusRiwayatBadge"
                 android:layout_width="wrap_content"

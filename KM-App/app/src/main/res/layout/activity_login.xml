@@ -13,7 +13,7 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- LOGO APLIKASI (Di luar card, di bagian atas) -->
+        <!-- LOGO APLIKASI -->
         <ImageView
             android:id="@+id/img_logo"
             android:layout_width="120dp"
@@ -22,7 +22,7 @@
             android:contentDescription="Logo Kusuma Motors"
             android:src="@drawable/logo_km" />
 
-        <!-- CARD CONTAINER LOGIN (Diberi maxWidth agar konsisten di Tablet) -->
+        <!-- CARD CONTAINER LOGIN -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -37,6 +37,18 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="24dp">
+
+                <TextView
+                    android:id="@+id/tv_error_message"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:gravity="center"
+                    android:text="Username atau Password salah!"
+                    android:textColor="#DC2626"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
 
                 <!-- Input Username -->
                 <TextView
@@ -71,7 +83,7 @@
                         android:textSize="14sp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Input Password dengan Toggle Mata Toggle (Eye Icon) -->
+                <!-- Input Password -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -116,6 +128,22 @@
                     android:textColor="#FFFFFF"
                     android:textStyle="bold"
                     app:cornerRadius="24dp" />
+
+                <!-- Link Lupa Password -->
+                <TextView
+                    android:id="@+id/tv_lupa_password"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="16dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="8dp"
+                    android:text="Lupa Password?"
+                    android:textColor="#1565C0"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

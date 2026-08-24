@@ -221,6 +221,19 @@ class ListSoonFragment : Fragment() {
             tvDetailKeluhan.text = item.displayCatatan.ifEmpty { "-" }
             tvDetailLayanan.text = item.layanan
 
+            // 1. SEMBUNYIKAN SEPENUHNYA CATATAN ADMIN DI LIST SOON
+            etDetailCatatanAdmin.visibility = View.GONE
+            btnSimpanCatatanAdmin.visibility = View.GONE
+
+            // 2. SEMBUNYIKAN ROW REMINDER (BELUM ADA KARENA BELUM SERVIS)
+            if (item.tanggalReminder.isNotEmpty()) {
+                rowReminder.visibility = View.VISIBLE
+                tvDetailTglReminder.text = item.tanggalReminder
+            } else {
+                rowReminder.visibility = View.GONE
+            }
+
+            // 3. FITUR HOME SERVICE
             if (item.isHomeService) {
                 rowAlamat.visibility = View.VISIBLE
                 btnBukaMaps.visibility = View.VISIBLE
@@ -232,8 +245,11 @@ class ListSoonFragment : Fragment() {
                 }
 
                 btnBukaMaps.setOnClickListener {
+                    // Label nama di Google Maps
+                    val labelMaps = "Home Service - ${item.displayNama}"
+
                     val mapUri = if (item.hasGpsLocation) {
-                        Uri.parse("geo:${item.latitude},${item.longitude}?q=${item.latitude},${item.longitude}(Home Service)")
+                        Uri.parse("geo:${item.latitude},${item.longitude}?q=${item.latitude},${item.longitude}($labelMaps)")
                     } else {
                         Uri.parse("geo:0,0?q=${Uri.encode(item.alamat)}")
                     }
@@ -247,10 +263,26 @@ class ListSoonFragment : Fragment() {
 
             btnCloseDetail.setOnClickListener { dialog.dismiss() }
 
+            // 4. SMART WHATSAPP BUTTON (TEMPLATE KONFIRMASI RESERVASI)
             btnHubungiWa.setOnClickListener {
                 var wa = item.displayWa.replace("[^0-9]".toRegex(), "")
                 if (wa.startsWith("0")) wa = "62" + wa.substring(1)
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://api.whatsapp.com/send?phone=$wa")))
+
+                val infoWaktu = try {
+                    val parser = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                    val formatter = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
+                    val dateObj = parser.parse(item.tanggalReservasi)
+                    val tglIndo = if (dateObj != null) formatter.format(dateObj) else item.tanggalReservasi
+
+                    if (item.displayJam.isNotEmpty()) "$tglIndo jam ${item.displayJam}" else tglIndo
+                } catch (e: Exception) {
+                    if (item.displayJam.isNotEmpty()) "${item.tanggalReservasi} jam ${item.displayJam}" else item.tanggalReservasi
+                }
+
+                val pesanText = "Halo Pak/Bu ${item.displayNama}, kami dari Kusuma Motors ingin mengonfirmasi mengenai reservasi servis untuk kendaraan ${item.displayUnit} [${item.platNomor}]. Apakah benar melakukan reservasi pada $infoWaktu?\n\nMohon konfirmasi: Ya / Tidak"
+
+                val urlWa = "https://api.whatsapp.com/send?phone=$wa&text=${Uri.encode(pesanText)}"
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(urlWa)))
             }
         }
 

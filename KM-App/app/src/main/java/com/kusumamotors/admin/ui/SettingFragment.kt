@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -317,14 +318,29 @@ class SettingFragment : Fragment() {
         bindingDialog.btnKonfirmasiUbahQr.setOnClickListener {
             val passwordInput = bindingDialog.etPasswordAdminQr.text.toString().trim()
 
+            // Sembunyikan pesan error lama setiap kali tombol Konfirmasi diklik
+            bindingDialog.tvErrorQrPass.visibility = View.GONE
+
+            // 1. Validasi Input Kosong
             if (passwordInput.isEmpty()) {
-                bindingDialog.etPasswordAdminQr.error = "Password wajib diisi"
+                bindingDialog.tvErrorQrPass.text = "Password wajib diisi!"
+                bindingDialog.tvErrorQrPass.visibility = View.VISIBLE
+                bindingDialog.etPasswordAdminQr.requestFocus()
                 return@setOnClickListener
             }
 
-            dbRefSettings.child("adminPassword").get().addOnSuccessListener { snapshot ->
-                val passwordAsli = snapshot.getValue(String::class.java) ?: "admin123"
+            // 2. Cek Password Asli dari Database
+            FirebaseDatabase.getInstance().getReference("admin_account/password").get().addOnSuccessListener { snapshot ->
+                val passwordAsli = snapshot.getValue(String::class.java)
 
+                // Jika password belum diset di Firebase
+                if (passwordAsli.isNullOrEmpty()) {
+                    bindingDialog.tvErrorQrPass.text = "Akun admin belum terdaftar!"
+                    bindingDialog.tvErrorQrPass.visibility = View.VISIBLE
+                    return@addOnSuccessListener
+                }
+
+                // Jika Password Benar
                 if (passwordInput == passwordAsli) {
                     val randomToken = UUID.randomUUID().toString().take(7)
                     val newLink = "https://kusuma-motors.web.app/?token=$randomToken"
@@ -339,10 +355,15 @@ class SettingFragment : Fragment() {
                         showSuccessDialog("QR Code Berhasil\nDiperbarui !")
                     }
                 } else {
-                    bindingDialog.etPasswordAdminQr.error = "Password admin salah!"
+                    // Jika Password Salah: Tampilkan teks merah & reset input
+                    bindingDialog.tvErrorQrPass.text = "Password admin salah!"
+                    bindingDialog.tvErrorQrPass.visibility = View.VISIBLE
+                    bindingDialog.etPasswordAdminQr.text?.clear()
+                    bindingDialog.etPasswordAdminQr.requestFocus()
                 }
             }.addOnFailureListener {
-                Toast.makeText(requireContext(), "Gagal verifikasi password", Toast.LENGTH_SHORT).show()
+                bindingDialog.tvErrorQrPass.text = "Gagal verifikasi password. Cek koneksi!"
+                bindingDialog.tvErrorQrPass.visibility = View.VISIBLE
             }
         }
 
@@ -361,25 +382,36 @@ class SettingFragment : Fragment() {
         bindingDialog.btnCloseUbahPass.setOnClickListener { dialog.dismiss() }
         bindingDialog.btnBatalUbahPass.setOnClickListener { dialog.dismiss() }
 
+
+
         bindingDialog.btnSimpanPassBaru.setOnClickListener {
             val passBaru = bindingDialog.etPassBaru.text.toString().trim()
             val konfirmasiPass = bindingDialog.etKonfirmasiPassBaru.text.toString().trim()
 
+            bindingDialog.tvErrorUbahPass.visibility = View.GONE
+
             if (passBaru.length < 8) {
-                bindingDialog.etPassBaru.error = "Password minimal 8 karakter"
-                return@setOnClickListener
-            }
-            if (passBaru != konfirmasiPass) {
-                bindingDialog.etKonfirmasiPassBaru.error = "Konfirmasi password tidak cocok"
+                bindingDialog.tvErrorUbahPass.text = "Password baru minimal 8 karakter!"
+                bindingDialog.tvErrorUbahPass.visibility = View.VISIBLE
+                bindingDialog.etPassBaru.requestFocus()
                 return@setOnClickListener
             }
 
-            dbRefSettings.child("adminPassword").setValue(passBaru).addOnSuccessListener {
+            if (passBaru != konfirmasiPass) {
+                bindingDialog.tvErrorUbahPass.text = "Konfirmasi password tidak cocok!"
+                bindingDialog.tvErrorUbahPass.visibility = View.VISIBLE
+                bindingDialog.etKonfirmasiPassBaru.requestFocus()
+                return@setOnClickListener
+            }
+
+            FirebaseDatabase.getInstance().getReference("admin_account/password").setValue(passBaru).addOnSuccessListener {
                 dialog.dismiss()
                 showSuccessDialog("Password Berhasil\nDiperbarui !")
+            }.addOnFailureListener { e ->
+                bindingDialog.tvErrorUbahPass.text = "Gagal mengubah password: ${e.message}"
+                bindingDialog.tvErrorUbahPass.visibility = View.VISIBLE
             }
         }
-
         dialog.show()
     }
 
@@ -393,8 +425,20 @@ class SettingFragment : Fragment() {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         bindingDialog.btnBatalLogout.setOnClickListener { dialog.dismiss() }
+
         bindingDialog.btnKonfirmasiLogout.setOnClickListener {
             dialog.dismiss()
+
+            // 1. Hapus Sesi Login Admin dari Firebase
+            com.google.firebase.auth.FirebaseAuth.getInstance().signOut()
+
+            // 2. Pindah ke LoginActivity & Bersihkan Halaman Sebelumnya (Backstack)
+            val intent = Intent(requireContext(), com.kusumamotors.admin.activity.LoginActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+            startActivity(intent)
+
+            // 3. Tutup Activity Utama (MainActivity)
             requireActivity().finish()
         }
 

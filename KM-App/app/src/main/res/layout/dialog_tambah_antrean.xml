@@ -176,21 +176,33 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Catatan"
+                    android:text="Keluhan"
                     android:textColor="@android:color/black"
                     android:textStyle="bold" />
 
-                <EditText
-                    android:id="@+id/etKeluhan"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilKeluhan"
                     android:layout_width="match_parent"
-                    android:layout_height="80dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:layout_marginBottom="16dp"
-                    android:background="#EAF4F9"
-                    android:gravity="top|start"
-                    android:hint="mis. Ganti oli &amp; cek kopling"
-                    android:padding="12dp"
-                    android:textSize="13sp" />
+                    app:counterEnabled="true"
+                    app:counterMaxLength="250"
+                    app:hintEnabled="false">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etKeluhan"
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        android:background="#EAF4F9"
+                        android:gravity="top|start"
+                        android:hint="mis. Ganti oli &amp; cek kopling"
+                        android:inputType="textMultiLine"
+                        android:maxLength="250"
+                        android:padding="12dp"
+                        android:textSize="13sp" />
+
+                </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
         </ScrollView>
 

@@ -36,6 +36,8 @@ class DashboardFragment : Fragment() {
     private val binding get() = _binding!!
     private lateinit var antreanAdapter: AntreanAdapter
     private var fullListHariIni: List<Antrean> = emptyList()
+    private var selectedStatusFilter: String = "All"
+    private var selectedLayananFilter: String = "All"
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -84,30 +86,58 @@ class DashboardFragment : Fragment() {
     }
 
     // 3. Listener untuk Tombol Tambah & Chip Filters
+    // 3. Listener untuk Tombol Tambah & Chip Filters (Combined Filter)
     private fun setupListeners() {
         binding.fabAddAntrean.setOnClickListener {
             showDialogTambahAntrean()
         }
 
+        // Filter Status
         binding.chipGroupStatus.setOnCheckedStateChangeListener { _, checkedIds ->
-            if (checkedIds.isNotEmpty()) {
+            selectedStatusFilter = if (checkedIds.isNotEmpty()) {
                 when (checkedIds[0]) {
-                    R.id.chipAll -> filterDataByStatus("All")
-                    R.id.chipDitunda -> filterDataByStatus("Ditunda")
-                    R.id.chipPending -> filterDataByStatus("Pending")
-                    R.id.chipDiproses -> filterDataByStatus("Diproses")
+                    R.id.chipAll -> "All"
+                    R.id.chipDitunda -> "Ditunda"
+                    R.id.chipPending -> "Pending"
+                    R.id.chipDiproses -> "Diproses"
+                    else -> "All"
                 }
+            } else {
+                "All"
             }
+            applyCombinedFilters()
         }
 
+        // Filter Layanan
         binding.chipGroupLayanan.setOnCheckedStateChangeListener { _, checkedIds ->
-            if (checkedIds.isNotEmpty()) {
+            selectedLayananFilter = if (checkedIds.isNotEmpty()) {
                 when (checkedIds[0]) {
-                    R.id.chipOnSite -> filterDataByLayanan("On-Site")
-                    R.id.chipHomeService -> filterDataByLayanan("Home Service")
+                    R.id.chipOnSite -> "On-Site"
+                    R.id.chipHomeService -> "Home Service"
+                    else -> "All"
                 }
+            } else {
+                "All"
             }
+            applyCombinedFilters()
         }
+    }
+
+    // 7. Penerapan Combined Filter (Status + Layanan)
+    private fun applyCombinedFilters() {
+        var filteredList = fullListHariIni.toList()
+
+        // Filter Status
+        if (selectedStatusFilter != "All") {
+            filteredList = filteredList.filter { it.status.equals(selectedStatusFilter, ignoreCase = true) }
+        }
+
+        // Filter Layanan
+        if (selectedLayananFilter != "All") {
+            filteredList = filteredList.filter { it.layanan.equals(selectedLayananFilter, ignoreCase = true) }
+        }
+
+        antreanAdapter.submitList(filteredList)
     }
 
     // 4. Load Realtime Data dari Firebase
@@ -144,6 +174,7 @@ class DashboardFragment : Fragment() {
                 fullListHariIni = listHariIni
                 antreanAdapter.submitList(listHariIni)
                 updateChipCounts(listHariIni)
+                applyCombinedFilters()
             }
 
             override fun onCancelled(error: DatabaseError) {
@@ -232,6 +263,43 @@ class DashboardFragment : Fragment() {
             tvDetailKeluhan.text = item.displayCatatan.ifEmpty { "-" }
             tvDetailLayanan.text = item.layanan
 
+            // 1. SET CATATAN ADMIN & SIMPAN KE FIREBASE
+            etDetailCatatanAdmin.setText(item.catatanAdmin)
+
+            // KODE PERBAIKAN:
+            if (item.status == "Selesai") {
+                // Jika Selesai: Kotak Catatan Muncul & Bisa Diedit
+                layoutCatatanAdmin.visibility = View.VISIBLE
+                etDetailCatatanAdmin.isEnabled = true
+                btnSimpanCatatanAdmin.visibility = View.VISIBLE
+            } else {
+                // Jika Pending / Diproses / Ditunda: Sembunyikan Kotak Catatan
+                layoutCatatanAdmin.visibility = View.GONE
+            }
+
+            btnSimpanCatatanAdmin.setOnClickListener {
+                val newCatatan = etDetailCatatanAdmin.text.toString().trim()
+                if (item.id.isNotEmpty()) {
+                    FirebaseDatabase.getInstance().getReference("reservasi")
+                        .child(item.id).child("catatanAdmin").setValue(newCatatan)
+                        .addOnSuccessListener {
+                            item.catatanAdmin = newCatatan
+                            Toast.makeText(requireContext(), "Catatan admin berhasil disimpan!", Toast.LENGTH_SHORT).show()
+                        }
+                        .addOnFailureListener {
+                            Toast.makeText(requireContext(), "Gagal menyimpan catatan", Toast.LENGTH_SHORT).show()
+                        }
+                }
+            }
+
+            // 2. TAMPILKAN TANGGAL REMINDER
+            if (item.tanggalReminder.isNotEmpty()) {
+                rowReminder.visibility = View.VISIBLE
+                tvDetailTglReminder.text = item.tanggalReminder
+            } else {
+                rowReminder.visibility = View.GONE
+            }
+
             // 2. Fitur Home Service (Cek Helper `isHomeService` & GPS)
             if (item.isHomeService) {
                 rowAlamat.visibility = View.VISIBLE
@@ -246,9 +314,10 @@ class DashboardFragment : Fragment() {
                 }
 
                 btnBukaMaps.setOnClickListener {
+                    val labelMaps = "Home Service - ${item.displayNama}"
                     val gmmIntentUri = if (item.hasGpsLocation) {
                         // Navigasi presisi via Titik GPS Laptop/HP
-                        Uri.parse("geo:${item.latitude},${item.longitude}?q=${item.latitude},${item.longitude}(Lokasi Home Service)")
+                        Uri.parse("geo:${item.latitude},${item.longitude}?q=${item.latitude},${item.longitude}($labelMaps)")
                     } else {
                         // Navigasi via Alamat Teks
                         val alamatEncoded = Uri.encode(item.alamat)
@@ -285,6 +354,28 @@ class DashboardFragment : Fragment() {
                 if (nomorWa.startsWith("0")) {
                     nomorWa = "62" + nomorWa.substring(1)
                 }
+
+                val formattedWaktu = try {
+                    val parser =
+                        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
+                    val formatter = java.text.SimpleDateFormat(
+                        "EEEE, d MMMMM yyyy",
+                        java.util.Locale("id", "ID")
+                    )
+                    val dateObj = parser.parse(item.tanggalReservasi)
+                    val tglIndo =
+                        if (dateObj != null) formatter.format(dateObj) else item.tanggalReservasi
+
+                    if (item.displayJam.isNotEmpty()) "$tglIndo jam ${item.displayJam}" else tglIndo
+                } catch (e: Exception) {
+                    if (item.displayJam.isNotEmpty()) "${item.tanggalReservasi} jam ${item.displayJam}" else item.tanggalReservasi
+                }
+
+                val pesanText = if (item.status == "Selesai" && item.tanggalReminder.isNotEmpty()) {
+                    "Halo Kak ${item.displayNama}, tidak terasa kendaraan ${item.displayUnit} [${item.platNomor}] sudah waktunya servis rutin kembali di Kusuma Motors. Yuk atur jadwal servis kamu!"
+                } else {
+                    "Halo Pak/Bu ${item.displayNama}, kami dari Kusuma Motors ingin mengonfirmasi mengenai reservasi servis untuk kendaraan ${item.displayUnit} [${item.platNomor}]. Apakah benar melakukan reservasi pada $formattedWaktu?\n\nMohon konfirmasi: Ya / Tidak"
+                }
                 val url = "https://api.whatsapp.com/send?phone=$nomorWa"
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                 startActivity(intent)
@@ -304,13 +395,47 @@ class DashboardFragment : Fragment() {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         bindingDialog.tvPesanKonfirmasi.text = "Apakah servis untuk [ ${item.platNomor} - ${item.displayNama} ] sudah selesai?"
+
         bindingDialog.btnBatalSelesai.setOnClickListener { dialog.dismiss() }
+
         bindingDialog.btnKonfirmasiSelesai.setOnClickListener {
+            // Hitung Tanggal Reminder (+8 Minggu / 56 Hari dari Hari Ini)
+            val cal = Calendar.getInstance()
+            cal.add(Calendar.WEEK_OF_YEAR, 8)
+            val tglReminderFormatted = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(cal.time)
+
+            val catatanInput = bindingDialog.etCatatanAdmin.text.toString().trim()
+            val catatanFinal = catatanInput.ifEmpty { "Servis Rutin ($tglReminderFormatted)" }
+
+            selesaikanAntreanDenganCatatan(item, catatanFinal, tglReminderFormatted)
             dialog.dismiss()
-            updateStatusAntrean(item, "Selesai")
         }
 
         dialog.show()
+    }
+
+    // Helper: Simpan Status Selesai, Catatan Admin, dan Tanggal Reminder ke Firebase
+    private fun selesaikanAntreanDenganCatatan(antrean: Antrean, catatanAdmin: String, tglReminder: String) {
+        if (antrean.id.isEmpty()) return
+
+        val dbRef = FirebaseDatabase.getInstance().getReference("reservasi").child(antrean.id)
+
+        val updateMap = HashMap<String, Any>()
+        updateMap["status"] = "Selesai"
+        updateMap["catatanAdmin"] = catatanAdmin.ifEmpty { "Servis Selesai" }
+        updateMap["tanggalReminder"] = tglReminder
+
+        dbRef.updateChildren(updateMap)
+            .addOnSuccessListener {
+                if (isAdded && context != null) {
+                    showSuccessDialog("Servis Berhasil\nDiselesaikan !")
+                }
+            }
+            .addOnFailureListener {
+                if (isAdded && context != null) {
+                    Toast.makeText(requireContext(), "Gagal menyelesaikan servis", Toast.LENGTH_SHORT).show()
+                }
+            }
     }
 
     // 10. Dialog Tambah Antrean Manual (Dengan Proteksi Jam Penuh & Plat Duplikat)
@@ -427,6 +552,12 @@ class DashboardFragment : Fragment() {
                 return@setOnClickListener
             }
 
+            if (keluhan.length > 250) {
+                dialogBinding.etKeluhan.error = "Keluhan tidak boleh lebih dari 250 karakter!"
+                dialogBinding.etKeluhan.requestFocus()
+                return@setOnClickListener
+            }
+
             val dbRef = FirebaseDatabase.getInstance().getReference("reservasi")
 
             // Validasi Akhir: Pengecekan Duplikasi Plat & Jam Terisi di Firebase
@@ -480,7 +611,7 @@ class DashboardFragment : Fragment() {
                 dataAntrean["jamServis"] = selectedTimeFormatted
                 dataAntrean["layanan"] = "On-Site"
                 dataAntrean["status"] = "Pending"
-                dataAntrean["catatan"] = keluhan.ifEmpty { "Service Rutin" }
+                dataAntrean["catatan"] = keluhan.ifEmpty { "-" }
                 dataAntrean["alamat"] = "-"
                 dataAntrean["tanggalReservasi"] = selectedDateFormatted
                 dataAntrean["waktuDibuat"] = currentTime

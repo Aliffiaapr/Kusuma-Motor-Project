@@ -61,6 +61,18 @@
         android:textSize="12sp"
         android:textStyle="bold" />
 
+    <!-- Teks Error Merah (Tersembunyi secara default) -->
+    <TextView
+        android:id="@+id/tvErrorQrPass"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="Password admin salah!"
+        android:textColor="#E53935"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
     <EditText
         android:id="@+id/etPasswordAdminQr"
         android:layout_width="match_parent"

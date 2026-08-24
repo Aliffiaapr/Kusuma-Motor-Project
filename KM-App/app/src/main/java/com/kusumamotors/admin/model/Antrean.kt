@@ -18,6 +18,8 @@ data class Antrean(
     var status: String = "",
     var keluhan: String = "",
     var catatan: String = "",
+    var catatanAdmin: String = "", // TAMBAHKAN INI
+    var tanggalReminder: String = "", // TAMBAHKAN INI
     var alamat: String = "",
     var latitude: Double? = null,
     var longitude: Double? = null,
@@ -25,7 +27,7 @@ data class Antrean(
     var waktuDibuat: String = ""
 ) {
 
-    // Helper Fallback (kompatibel untuk data web maupun input manual Android)
+    // Helper Fallback
     val displayNama: String get() = namaPelanggan.ifEmpty { nama }
     val displayUnit: String get() = jenisUnit.ifEmpty { jenisMobil }
     val displayWa: String get() = nomorWhatsapp.ifEmpty { whatsapp }
