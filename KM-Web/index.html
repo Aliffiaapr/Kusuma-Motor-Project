@@ -49,7 +49,7 @@
                 </select>
             </div>
 
-            <div id="sectionLokasi" class="lokasi-box">
+            <div id="sectionLokasi" class="lokasi-box" style="display:none;">
                 <label>Lokasi Home Service (GPS):</label>
                 <button type="button" id="btnLokasi" class="btn-secondary">
                     📍 Ambil Titik Lokasi Saya
@@ -60,7 +60,8 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="tanggalReservasi">Tanggal Servis</label>
-                    <input type="text" id="tanggalReservasi" placeholder="-- Pilih Tanggal Servis --" onfocus="(this.type='date')" onblur="if(!this.value) this.type='text'" required>
+                    <!-- Tipe langsung set 'date' agar batasan min date dari JS langsung aktif di HP -->
+                    <input type="date" id="tanggalReservasi" required>
                 </div>
                 <div class="form-group">
                     <label for="jamServis">Jam Servis</label>
@@ -71,8 +72,11 @@
             </div>
 
             <div class="form-group">
-                <label for="keluhan">Catatan Servis / Keluhan</label>
-                <textarea id="keluhan" rows="3" placeholder="Jelaskan keluhan mobil Anda..."></textarea>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <label for="keluhan" style="margin-bottom: 0;">Catatan Servis / Keluhan</label>
+                    <small id="charCounter" style="color: #6b7280; font-size: 12px; font-weight: bold;">0/250</small>
+                </div>
+                <textarea id="keluhan" rows="3" maxlength="250" placeholder="Jelaskan keluhan mobil Anda..."></textarea>
             </div>
 
             <button type="submit" id="btnSubmit" class="btn-primary">
