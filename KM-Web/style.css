@@ -1,4 +1,3 @@
-/* Reset Margin & Font Dasar */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -15,7 +14,7 @@ body {
     padding: 20px;
 }
 
-/* Container Utama Kartu Form */
+/* Container form */
 .card-container {
     background-color: #ffffff;
     width: 100%;
@@ -41,7 +40,7 @@ body {
     margin-top: 4px;
 }
 
-/* Pengaturan Input Form */
+/* Pengaturan input form */
 .form-group {
     margin-bottom: 15px;
 }
@@ -77,13 +76,11 @@ input:focus, select:focus, textarea:focus {
     border-color: #2563eb;
 }
 
-/* Samakan background & warna input tanggal dengan dropdown select */
 #tanggalReservasi {
     background-color: #f3f4f6;
     color: #1f2937;
 }
 
-/* Styling teks placeholder '-- Pilih Tanggal Servis --' agar sama persis seperti dropdown jam */
 #tanggalReservasi::placeholder {
     color: #1f2937;
     opacity: 1;
@@ -94,7 +91,7 @@ input:focus, select:focus, textarea:focus {
     text-transform: uppercase;
 }
 
-/* Styling Box Lokasi LBS */
+/* Styling bagian LBS */
 .lokasi-box {
     background-color: #eff6ff;
     border: 1px solid #bfdbfe;
@@ -115,7 +112,7 @@ input:focus, select:focus, textarea:focus {
     margin-top: 8px;
 }
 
-/* Styling Tombol */
+/* Styling tombol */
 .btn-secondary {
     width: 100%;
     background-color: #2563eb;

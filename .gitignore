@@ -1,11 +1,19 @@
-# Android Junk Files
+# kusuma motor app
 KM-App/.gradle/
 KM-App/build/
 KM-App/.idea/
 KM-App/*.iml
 KM-App/app/build/
 KM-App/local.properties
+*.apk
+*.aab
 
-# OS Junk Files
+# firebase
+KM-Web/.firebase/
+firebase-debug.log
+firebase-debug.*.log
+
+# editor
+.vscode/
 .DS_Store
 Thumbs.db

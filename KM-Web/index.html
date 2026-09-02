@@ -10,13 +10,13 @@
 <body>
 
     <div class="card-container">
-        <!-- Header Halaman -->
+        <!-- Header halaman -->
         <header class="header">
             <h1>Kusuma Motors</h1>
             <p>Formulir Reservasi Servis Digital</p>
         </header>
 
-        <!-- Form Reservasi -->
+        <!-- Form reservasi -->
         <form id="formReservasi">
             
             <div class="form-group">
@@ -60,7 +60,6 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="tanggalReservasi">Tanggal Servis</label>
-                    <!-- Tipe langsung set 'date' agar batasan min date dari JS langsung aktif di HP -->
                     <input type="date" id="tanggalReservasi" required>
                 </div>
                 <div class="form-group">
@@ -84,7 +83,7 @@
             </button>
         </form>
 
-        <!-- LAYAR KONFIRMASI BERHASIL -->
+        <!-- Tampilan konfirmasi berhasil -->
         <div id="successScreen" style="display: none; text-align: center; padding: 20px 10px;">
             <div style="font-size: 56px; margin-bottom: 8px;">🎉</div>
             <h2 style="color: #16a34a; font-weight: bold; font-size: 20px; margin-bottom: 8px;">
@@ -105,7 +104,7 @@
             </button>
         </div>
 
-        <!-- LAYAR NOTIFIKASI BENGKEL LIBUR / TUTUP -->
+        <!-- Tampilan untuk libur dan tutup -->
         <div id="closedScreen" style="display: none; text-align: center; padding: 20px 10px;">
             <div style="font-size: 56px; margin-bottom: 8px;">🛑</div>
             <h2 style="color: #dc2626; font-weight: bold; font-size: 20px; margin-bottom: 8px;">

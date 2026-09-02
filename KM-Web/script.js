@@ -3,11 +3,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, push, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// ========================================================
-// KONFIGURASI FIREBASE
-// ========================================================
+// Konfigurasi firebase web
 const firebaseConfig = {
-  apiKey: "AIzaSyDnAat9eADWe6NgGCWRnm9rBtT9hyF1mF0",
+  apiKey: "FIREBASE_API_KEY",
   authDomain: "kusuma-motors.firebaseapp.com",
   databaseURL: "https://kusuma-motors-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "kusuma-motors",
@@ -17,20 +15,22 @@ const firebaseConfig = {
   measurementId: "G-L4VVED6ZR5"
 };
 
-// Inisialisasi Firebase App, Database & Auth Anonim
+// Inisialisasi Firebase app, db, auth
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const auth = getAuth(app);
+
+// Login customer web-side guest
 signInAnonymously(auth).catch((err) => console.error("Gagal Login Anonim:", err));
 
-// Variabel Penampung Global
+// Variabel data
 let latitude = null;
 let longitude = null;
 let masterJamList = [];
-let bookedSlotsData = {}; // Menampung data jam terisi dari node publik 'slot_terisi'
+let bookedSlotsData = {};
 let isBengkelOpen = true;
 
-// Element Handles Utama
+// Elemen tampilan web
 const btnLokasi = document.getElementById("btnLokasi");
 const statusLokasi = document.getElementById("statusLokasi");
 const formReservasi = document.getElementById("formReservasi");
@@ -41,20 +41,16 @@ const selectJam = document.getElementById("jamServis");
 const inputKeluhan = document.getElementById("keluhan");
 const charCounter = document.getElementById("charCounter");
 
-// Element Handles Success Screen
+// Elemen sukses dan tutup 
 const successScreen = document.getElementById("successScreen");
 const btnReservasiLagi = document.getElementById("btnReservasiLagi");
 const succPlat = document.getElementById("succPlat");
 const succLayanan = document.getElementById("succLayanan");
 const succJadwal = document.getElementById("succJadwal");
-
-// Element Handles Closed Screen
 const closedScreen = document.getElementById("closedScreen");
 const btnLanjutkanReservasi = document.getElementById("btnLanjutkanReservasi");
 
-// ========================================================
-// BATASAN 250 KARAKTER KELUHAN
-// ========================================================
+// Batas keluhan
 if (inputKeluhan) {
     inputKeluhan.setAttribute("maxlength", "250");
     inputKeluhan.addEventListener("input", () => {
@@ -66,7 +62,7 @@ if (inputKeluhan) {
     });
 }
 
-// FUNGSI PENGIRIM PUSH NOTIFICATION KE HP ADMIN VIA FCM API
+// FCM ke aplikasi
 function kirimNotifikasiKeAdmin(dataReservasi, idReservasi) {
     const adminTokenRef = ref(db, 'admin_token');
     
@@ -88,13 +84,14 @@ function kirimNotifikasiKeAdmin(dataReservasi, idReservasi) {
                 }
             };
 
-            // Kirim HTTP POST Request ke FCM Endpoint
-            fetch("https://fcm.googleapis.com/fcm/send", {
+            // Panggil FCM via CORS Proxy agar lolos dari aturan CORS browser
+            const proxyUrl = "https://corsproxy.io/?" + encodeURIComponent("https://fcm.googleapis.com/fcm/send");
+
+            fetch(proxyUrl, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    // Catatan: Kunci Server FCM Legacy bisa didapatkan di Firebase Console > Project Settings > Cloud Messaging
-                    "Authorization": "AIzaSyCZxD5rRGrH1SiVTFEO-H7K7Os4r-ax3dQ" 
+                    "Authorization": "key=FCM_SERVER_KEY" 
                 },
                 body: JSON.stringify(fcmPayload)
             }).then(res => console.log("Status FCM Sent:", res.status))
@@ -102,7 +99,8 @@ function kirimNotifikasiKeAdmin(dataReservasi, idReservasi) {
         }
     }).catch(err => console.error("Gagal ambil token admin:", err));
 }
-// HELPER TANGGAL LOKAL (YYYY-MM-DD)
+
+// Atur format tanggal yyyy-mm-dd
 function getLocalDateString(d = new Date()) {
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -110,12 +108,12 @@ function getLocalDateString(d = new Date()) {
     return `${yyyy}-${mm}-${dd}`;
 }
 
-// HELPER SANITASI KEY JAM SERVIS UNTUK FIREBASE (misal "07:00 WIB" -> "07_00_WIB")
+// Menghapus karakter lain untuk jam di fb
 function sanitizeJamKey(jamStr) {
     return jamStr.replace(/[\.\:\#\$\[\]\s]/g, "_");
 }
 
-// 1. SETTING DEFAULT TANGGAL & MIN DATE
+// Setting tanggal berdasarkan jenis layanan
 function updateTanggalBerdasarkanLayanan(layanan) {
     inputTanggal.type = "date";
 
@@ -144,7 +142,7 @@ function updateTanggalBerdasarkanLayanan(layanan) {
     renderJamOptions();
 }
 
-// 2. RENDERING DROPDOWN JAM (MEMBACA DARI NODE PUBLIK slot_terisi)
+// Render opsi jam dropdwon
 function renderJamOptions() {
     selectJam.innerHTML = '<option value="">-- Pilih Jam Servis --</option>';
 
@@ -156,8 +154,6 @@ function renderJamOptions() {
     const currentHour = now.getHours();
 
     const isToday = (tglDipilihStr === strHariIni);
-
-    // Ambil daftar slot jam yang terisi pada tanggal terpilih dari slot_terisi
     const bookedHoursForDate = bookedSlotsData[tglDipilihStr] || {};
 
     const jamSource = masterJamList.length > 0 
@@ -192,7 +188,7 @@ function renderJamOptions() {
     });
 }
 
-// 3. LISTEN FIREBASE SETTINGS (STATUS BENGKEL, OPERASIONAL & QR TOKEN)
+// Realtime listener untuk setting dan token QR
 const settingsRef = ref(db, 'settings');
 onValue(settingsRef, (snapshot) => {
     if (snapshot.exists()) {
@@ -246,14 +242,14 @@ onValue(settingsRef, (snapshot) => {
     }
 });
 
-// 4. LISTEN NODE PUBLIK slot_terisi (AMAN DARI KEBOCORAN DATA PRIVAT)
+// Listener slot terisi
 const slotTerisiRef = ref(db, 'slot_terisi');
 onValue(slotTerisiRef, (snapshot) => {
     bookedSlotsData = snapshot.exists() ? snapshot.val() : {};
     renderJamOptions();
 });
 
-// EVENT LISTENERS AWAL
+// Listener formulir awalan
 updateTanggalBerdasarkanLayanan(layananSelect.value);
 
 layananSelect.addEventListener("change", (e) => {
@@ -264,7 +260,7 @@ inputTanggal.addEventListener("change", () => {
     renderJamOptions();
 });
 
-// RESET LAYAR DAN KEMBALI KE FORM
+// Btn untuk reservasi ulang
 if (btnReservasiLagi) {
     btnReservasiLagi.addEventListener("click", () => {
         if (successScreen) successScreen.style.display = "none";
@@ -283,7 +279,7 @@ if (btnReservasiLagi) {
     });
 }
 
-// TOMBOL LANJUTKAN RESERVASI (SAAT BENGKEL LIBUR)
+// Btn lanjut reservasi klo libur
 if (btnLanjutkanReservasi) {
     btnLanjutkanReservasi.addEventListener("click", () => {
         if (closedScreen) closedScreen.style.display = "none";
@@ -292,7 +288,7 @@ if (btnLanjutkanReservasi) {
     });
 }
 
-// FITUR LBS (GPS)
+// Fitur LBS untuk GPS
 btnLokasi.addEventListener("click", () => {
     if (navigator.geolocation) {
         statusLokasi.innerText = "Mendeteksi titik lokasi...";
@@ -312,7 +308,7 @@ btnLokasi.addEventListener("click", () => {
     }
 });
 
-// SUBMIT FORM RESERVASI (MULTI-LOCATION UPDATE)
+// Submit reservasi dan warning ifempty
 formReservasi.addEventListener("submit", (e) => {
     e.preventDefault();
 
@@ -359,7 +355,6 @@ formReservasi.addEventListener("submit", (e) => {
     const jamSelected = selectJam.value;
     const jamKey = sanitizeJamKey(jamSelected);
 
-    // Cek apakah jam sudah di-booking di node publik 'slot_terisi'
     if (bookedSlotsData[inputTgl] && bookedSlotsData[inputTgl][jamKey] === true) {
         alert("⚠️ MAAF, JAM SERVIS TERSEBUT BARU SAJA DI-BOOKING!\n\nSilakan pilih jam servis lainnya.");
         renderJamOptions();
@@ -382,11 +377,9 @@ formReservasi.addEventListener("submit", (e) => {
         status: "Pending"
     };
 
-    // Buat Key ID unik baru untuk reservasi
     const newReservasiRef = push(ref(db, 'reservasi'));
     const newKey = newReservasiRef.key;
 
-    // Multi-Location Update: Tulis data lengkap ke '/reservasi' dan status slot ke '/slot_terisi'
     const updates = {};
     updates[`/reservasi/${newKey}`] = dataReservasi;
     updates[`/slot_terisi/${inputTgl}/${jamKey}`] = true;
@@ -398,7 +391,6 @@ formReservasi.addEventListener("submit", (e) => {
             if (formReservasi) formReservasi.style.display = "none";
             if (successScreen) successScreen.style.display = "block";
 
-            // Menggunakan variabel global yang sudah dideklarasikan di atas
             if (succPlat) succPlat.innerText = dataReservasi.platNomor;
             if (succLayanan) succLayanan.innerText = dataReservasi.layanan;
             if (succJadwal) succJadwal.innerText = `${dataReservasi.tanggalReservasi} | Jam ${dataReservasi.jamServis}`;
