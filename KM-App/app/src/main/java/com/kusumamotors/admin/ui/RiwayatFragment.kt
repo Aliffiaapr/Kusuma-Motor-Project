@@ -10,9 +10,9 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.PopupMenu
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.firebase.database.*
@@ -35,7 +35,7 @@ class RiwayatFragment : Fragment() {
 
     private var selectedMonthFilter: String = "Semua" // YYYY-MM atau "Semua"
     private var searchQuery: String = ""
-    private var selectedStatusFilter: String = "All"
+    private var selectedStatusFilter: String = "All" // "All", "WaktunyaServis", "Selesai", "Ditunda"
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -53,6 +53,18 @@ class RiwayatFragment : Fragment() {
         setupRecyclerView()
         setupSearchAndFilters()
         fetchRiwayatFromFirebase()
+    }
+
+    // Helper: Konversi dd-MM-yyyy ke yyyy-MM-dd untuk keperluan Sorting & Pengecekan Tanggal
+    private fun convertReminderToYyyyMmDd(reminderStr: String): String {
+        return try {
+            val sdfInput = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
+            val sdfOutput = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val date = sdfInput.parse(reminderStr)
+            if (date != null) sdfOutput.format(date) else ""
+        } catch (e: Exception) {
+            ""
+        }
     }
 
     private fun setupRecyclerView() {
@@ -80,17 +92,13 @@ class RiwayatFragment : Fragment() {
             val popup = PopupMenu(requireContext(), view)
             popup.menu.add("Semua Bulan")
 
-            val bulanMap = LinkedHashMap<String, String>()
-            val cal = Calendar.getInstance()
-            val sdfKey = SimpleDateFormat("yyyy-MM", Locale.getDefault())
-            val sdfLabel = SimpleDateFormat("MMM yyyy", Locale("id", "ID"))
+            val namaBulan = arrayOf(
+                "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+            )
 
-            for (i in 0..11) {
-                cal.set(Calendar.MONTH, i)
-                val key = sdfKey.format(cal.time)
-                val label = sdfLabel.format(cal.time)
-                bulanMap[label] = key
-                popup.menu.add(label)
+            namaBulan.forEachIndexed { index, bulan ->
+                popup.menu.add(0, index + 1, index + 1, bulan)
             }
 
             popup.setOnMenuItemClickListener { menuItem ->
@@ -99,7 +107,8 @@ class RiwayatFragment : Fragment() {
                     selectedMonthFilter = "Semua"
                     binding.tvFilterBulanText.text = "Semua Bulan"
                 } else {
-                    selectedMonthFilter = bulanMap[title] ?: "Semua"
+                    val monthNumber = String.format("%02d", menuItem.itemId)
+                    selectedMonthFilter = monthNumber
                     binding.tvFilterBulanText.text = title
                 }
                 applyCombinedFilters()
@@ -108,27 +117,54 @@ class RiwayatFragment : Fragment() {
             popup.show()
         }
 
-        // 3. Chip Group Status Filter
-        binding.chipGroupRiwayat.setOnCheckedChangeListener { _, checkedId ->
-            selectedStatusFilter = when (checkedId) {
-                binding.chipRiwayatSelesai.id -> "Selesai"
-                binding.chipRiwayatDitunda.id -> "Ditunda"
-                else -> "All"
-            }
+        // 3. Stat Cards Click Listener (Menggantikan ChipGroup Listener)
+        binding.cardStatAll.setOnClickListener {
+            selectedStatusFilter = "All"
+            updateStatCardVisuals()
             applyCombinedFilters()
         }
+
+        binding.cardStatWaktunyaServis.setOnClickListener {
+            selectedStatusFilter = "WaktunyaServis"
+            updateStatCardVisuals()
+            applyCombinedFilters()
+        }
+
+        binding.cardStatSelesai.setOnClickListener {
+            selectedStatusFilter = "Selesai"
+            updateStatCardVisuals()
+            applyCombinedFilters()
+        }
+
+        binding.cardStatDitunda.setOnClickListener {
+            selectedStatusFilter = "Ditunda"
+            updateStatCardVisuals()
+            applyCombinedFilters()
+        }
+
+        // Set highlight kartu awal
+        updateStatCardVisuals()
+    }
+
+    // Highlighting Visual Kartu Aktif
+    private fun updateStatCardVisuals() {
+        val activeBg = Color.parseColor("#E0F2FE")  // Biru muda soft (aktif)
+        val defaultBg = Color.parseColor("#FFFFFF") // Putih bersih (default)
+
+        binding.cardStatAll.setCardBackgroundColor(if (selectedStatusFilter == "All") activeBg else defaultBg)
+        binding.cardStatWaktunyaServis.setCardBackgroundColor(if (selectedStatusFilter == "WaktunyaServis") activeBg else defaultBg)
+        binding.cardStatSelesai.setCardBackgroundColor(if (selectedStatusFilter == "Selesai") activeBg else defaultBg)
+        binding.cardStatDitunda.setCardBackgroundColor(if (selectedStatusFilter == "Ditunda") activeBg else defaultBg)
     }
 
     private fun fetchRiwayatFromFirebase() {
         val sdfHariIni = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         val strHariIni = sdfHariIni.format(Date())
 
-        // Hapus listener lama jika masih aktif
         riwayatListener?.let { dbRefReservasi.removeEventListener(it) }
 
         riwayatListener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                // Proteksi jika Fragment sudah ditutup / _binding bernilai null
                 if (!isAdded || _binding == null) return
 
                 masterListRiwayat.clear()
@@ -157,14 +193,17 @@ class RiwayatFragment : Fragment() {
     }
 
     private fun applyCombinedFilters() {
-        // Proteksi jika dipanggil saat _binding null
         if (!isAdded || _binding == null) return
 
         var filteredList = masterListRiwayat.toList()
+        val strHariIniYyyyMmDd = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
 
         // 1. Filter Bulan
         if (selectedMonthFilter != "Semua") {
-            filteredList = filteredList.filter { it.tanggalReservasi.startsWith(selectedMonthFilter) }
+            filteredList = filteredList.filter { item ->
+                item.tanggalReservasi.length >= 7 &&
+                        item.tanggalReservasi.substring(5, 7) == selectedMonthFilter
+            }
         }
 
         // 2. Filter Search Plat / Nama
@@ -175,29 +214,46 @@ class RiwayatFragment : Fragment() {
             }
         }
 
-        // Update Counter Chips Selesai & Ditunda
+        // Hitung Counter Angka di Stat Cards (Real-time)
+        val countAll = filteredList.size
         val countSelesai = filteredList.count { it.status == "Selesai" || it.status == "ACC" }
         val countDitunda = filteredList.count { it.status != "Selesai" && it.status != "ACC" }
+        val countWaktunyaServis = filteredList.count { item ->
+            val isSelesai = item.status == "Selesai" || item.status == "ACC"
+            val reminderYyyyMmDd = convertReminderToYyyyMmDd(item.tanggalReminder)
+            isSelesai && reminderYyyyMmDd.isNotEmpty() && reminderYyyyMmDd <= strHariIniYyyyMmDd
+        }
 
-        binding.chipRiwayatSelesai.text = "Selesai ($countSelesai)"
-        binding.chipRiwayatDitunda.text = "Ditunda ($countDitunda)"
+        // Update Teks Angka Pada Kartu
+        binding.tvCountAll.text = countAll.toString()
+        binding.tvCountWaktunyaServis.text = countWaktunyaServis.toString()
+        binding.tvCountSelesai.text = countSelesai.toString()
+        binding.tvCountDitunda.text = countDitunda.toString()
 
-        // 3. Filter Chip Status
+        // 3. Filter Stat Cards Status
         if (selectedStatusFilter != "All") {
-            filteredList = filteredList.filter { item ->
-                val isSelesai = item.status == "Selesai" || item.status == "ACC"
-                if (selectedStatusFilter == "Selesai") {
-                    isSelesai
-                } else {
-                    !isSelesai
+            filteredList = when (selectedStatusFilter) {
+                "WaktunyaServis" -> {
+                    filteredList.filter { item ->
+                        val isSelesai = item.status == "Selesai" || item.status == "ACC"
+                        isSelesai && item.tanggalReminder.isNotEmpty()
+                    }
                 }
+                "Selesai" -> filteredList.filter { it.status == "Selesai" || it.status == "ACC" }
+                "Ditunda" -> filteredList.filter { it.status != "Selesai" && it.status != "ACC" }
+                else -> filteredList
             }
         }
 
-        // Urutkan Terbaru ke Terlama
-        val sortedList = filteredList.sortedWith(
-            compareByDescending<Antrean> { it.tanggalReservasi }.thenByDescending { it.displayJam }
-        )
+        // 4. Sorting Data
+        val sortedList = if (selectedStatusFilter == "WaktunyaServis") {
+            filteredList.sortedBy { convertReminderToYyyyMmDd(it.tanggalReminder) }
+        } else {
+            filteredList.sortedWith(
+                compareByDescending<Antrean> { it.tanggalReservasi }.thenByDescending { it.displayJam }
+            )
+        }
+
         adapterRiwayat.submitList(sortedList)
     }
 
@@ -208,6 +264,8 @@ class RiwayatFragment : Fragment() {
             .create()
 
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        val isStatusSelesai = item.status == "Selesai" || item.status == "ACC"
 
         with(dialogBinding) {
             tvDetailPlat.text = item.platNomor
@@ -226,13 +284,12 @@ class RiwayatFragment : Fragment() {
             tvDetailLayanan.text = item.layanan
             tvDetailKeluhan.visibility = View.GONE
 
-            // 1. Tampilkan Catatan Admin di EditText
+            // 1. Tampilkan Catatan Admin
             layoutCatatanAdmin.visibility = View.VISIBLE
             etDetailCatatanAdmin.setText(item.catatanAdmin)
             etDetailCatatanAdmin.isEnabled = true
             btnSimpanCatatanAdmin.visibility = View.VISIBLE
 
-            // Simpan perubahan catatan admin langsung ke Firebase
             btnSimpanCatatanAdmin.setOnClickListener {
                 val newCatatan = etDetailCatatanAdmin.text.toString().trim()
                 if (item.id.isNotEmpty()) {
@@ -247,14 +304,15 @@ class RiwayatFragment : Fragment() {
                 }
             }
 
-            // 2. Tampilkan Tanggal Reminder jika ada
-            if (item.tanggalReminder.isNotEmpty()) {
+            // 2. Baris Reminder
+            if (isStatusSelesai && item.tanggalReminder.isNotEmpty()) {
                 rowReminder.visibility = View.VISIBLE
                 tvDetailTglReminder.text = item.tanggalReminder
             } else {
                 rowReminder.visibility = View.GONE
             }
 
+            // 3. Fitur Home Service
             if (item.isHomeService) {
                 rowAlamat.visibility = View.VISIBLE
                 btnBukaMaps.visibility = View.VISIBLE
@@ -287,22 +345,10 @@ class RiwayatFragment : Fragment() {
                 var wa = item.displayWa.replace("[^0-9]".toRegex(), "")
                 if (wa.startsWith("0")) wa = "62" + wa.substring(1)
 
-                // Format Tanggal Ke Indonesia secara Otomatis
-                val infoWaktu = try {
-                    val parser = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
-                    val formatter = java.text.SimpleDateFormat("EEEE, d MMMM yyyy", java.util.Locale("id", "ID"))
-                    val dateObj = parser.parse(item.tanggalReservasi)
-                    val tglIndo = if (dateObj != null) formatter.format(dateObj) else item.tanggalReservasi
-
-                    if (item.displayJam.isNotEmpty()) "$tglIndo jam ${item.displayJam}" else tglIndo
-                } catch (e: Exception) {
-                    if (item.displayJam.isNotEmpty()) "${item.tanggalReservasi} jam ${item.displayJam}" else item.tanggalReservasi
-                }
-
-                val pesanText = if (item.status == "Selesai" && item.tanggalReminder.isNotEmpty()) {
-                    "Halo Pak/bu ${item.displayNama}, tidak terasa kendaraan ${item.displayUnit} [${item.platNomor}] sudah waktunya servis rutin kembali di Kusuma Motors. Yuk atur jadwal servis kamu!"
+                val pesanText = if (isStatusSelesai && item.tanggalReminder.isNotEmpty()) {
+                    "Halo Pak/Bu ${item.displayNama}, tidak terasa kendaraan ${item.displayUnit} [${item.platNomor}] sudah waktunya servis rutin kembali di Kusuma Motors. Yuk atur jadwal servis kamu!"
                 } else {
-                    "Halo Pak/Bu ${item.displayNama}, kami dari Kusuma Motors ingin mengonfirmasi mengenai reservasi servis untuk kendaraan ${item.displayUnit} [${item.platNomor}]. Apakah benar melakukan reservasi pada $infoWaktu?\n\nMohon konfirmasi: Ya / Tidak"
+                    "Halo Pak/Bu ${item.displayNama}, kami dari Kusuma Motors ingin mengonfirmasi mengenai reservasi servis untuk kendaraan ${item.displayUnit} [${item.platNomor}] yang sebelumnya ditunda. Apakah ada jadwal baru yang ingin disesuaikan?"
                 }
 
                 val urlWa = "https://api.whatsapp.com/send?phone=$wa&text=${Uri.encode(pesanText)}"
@@ -313,7 +359,6 @@ class RiwayatFragment : Fragment() {
         dialog.show()
     }
 
-    // Cabut listener Firebase saat layar ditinggalkan agar tidak crash
     override fun onDestroyView() {
         super.onDestroyView()
         riwayatListener?.let { dbRefReservasi.removeEventListener(it) }

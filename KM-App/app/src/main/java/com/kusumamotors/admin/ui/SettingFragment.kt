@@ -18,6 +18,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
@@ -26,13 +27,13 @@ import com.google.firebase.database.ValueEventListener
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import com.kusumamotors.admin.R
+import com.kusumamotors.admin.activity.LoginActivity
 import com.kusumamotors.admin.databinding.DialogKonfirmasiUbahQrBinding
 import com.kusumamotors.admin.databinding.DialogLogoutBinding
 import com.kusumamotors.admin.databinding.DialogQrCodeBinding
 import com.kusumamotors.admin.databinding.DialogUbahPasswordBinding
 import com.kusumamotors.admin.databinding.FragmentSettingBinding
 import com.kusumamotors.admin.utils.showSuccessDialog
-import java.io.OutputStream
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -128,7 +129,6 @@ class SettingFragment : Fragment() {
     }
 
     private fun loadSettingsFromFirebase() {
-        // Cabut listener lama jika ada
         settingsListener?.let { dbRefSettings.removeEventListener(it) }
 
         settingsListener = object : ValueEventListener {
@@ -139,7 +139,6 @@ class SettingFragment : Fragment() {
                 val jamBuka = snapshot.child("jamBuka").getValue(String::class.java) ?: "07:00"
                 val jamTutup = snapshot.child("jamTutup").getValue(String::class.java) ?: "16:00"
 
-                // Matikan listener sementara agar tidak terpicu animasi berulang saat mengisi data
                 binding.switchStatusOperasional.setOnCheckedChangeListener(null)
 
                 binding.switchStatusOperasional.isChecked = isBuka
@@ -147,10 +146,8 @@ class SettingFragment : Fragment() {
                 binding.btnJamTutup.text = jamTutup
                 updateUIState(isBuka)
 
-                // Pasang kembali listener khusus untuk klik manual dari Admin
                 binding.switchStatusOperasional.setOnCheckedChangeListener { _, isChecked ->
                     updateUIState(isChecked)
-                    // Simpan status Buka/Libur secara langsung ke Firebase
                     dbRefSettings.child("isOpen").setValue(isChecked)
                 }
             }
@@ -317,11 +314,8 @@ class SettingFragment : Fragment() {
 
         bindingDialog.btnKonfirmasiUbahQr.setOnClickListener {
             val passwordInput = bindingDialog.etPasswordAdminQr.text.toString().trim()
-
-            // Sembunyikan pesan error lama setiap kali tombol Konfirmasi diklik
             bindingDialog.tvErrorQrPass.visibility = View.GONE
 
-            // 1. Validasi Input Kosong
             if (passwordInput.isEmpty()) {
                 bindingDialog.tvErrorQrPass.text = "Password wajib diisi!"
                 bindingDialog.tvErrorQrPass.visibility = View.VISIBLE
@@ -329,19 +323,19 @@ class SettingFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            // 2. Cek Password Asli dari Database
-            FirebaseDatabase.getInstance().getReference("admin_account/password").get().addOnSuccessListener { snapshot ->
-                val passwordAsli = snapshot.getValue(String::class.java)
+            // Verifikasi Password menggunakan FirebaseAuth
+            val currentUser = FirebaseAuth.getInstance().currentUser
+            val emailAdmin = currentUser?.email
 
-                // Jika password belum diset di Firebase
-                if (passwordAsli.isNullOrEmpty()) {
-                    bindingDialog.tvErrorQrPass.text = "Akun admin belum terdaftar!"
-                    bindingDialog.tvErrorQrPass.visibility = View.VISIBLE
-                    return@addOnSuccessListener
-                }
+            if (currentUser == null || emailAdmin.isNullOrEmpty()) {
+                bindingDialog.tvErrorQrPass.text = "Sesi admin kedaluwarsa. Silakan re-login!"
+                bindingDialog.tvErrorQrPass.visibility = View.VISIBLE
+                return@setOnClickListener
+            }
 
-                // Jika Password Benar
-                if (passwordInput == passwordAsli) {
+            FirebaseAuth.getInstance().signInWithEmailAndPassword(emailAdmin, passwordInput)
+                .addOnSuccessListener {
+                    // Password Benar -> Generate Token QR Baru
                     val randomToken = UUID.randomUUID().toString().take(7)
                     val newLink = "https://kusuma-motors.web.app/?token=$randomToken"
                     val newTime = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale("id", "ID")).format(Date())
@@ -354,17 +348,13 @@ class SettingFragment : Fragment() {
                         dialog.dismiss()
                         showSuccessDialog("QR Code Berhasil\nDiperbarui !")
                     }
-                } else {
-                    // Jika Password Salah: Tampilkan teks merah & reset input
+                }
+                .addOnFailureListener {
                     bindingDialog.tvErrorQrPass.text = "Password admin salah!"
                     bindingDialog.tvErrorQrPass.visibility = View.VISIBLE
                     bindingDialog.etPasswordAdminQr.text?.clear()
                     bindingDialog.etPasswordAdminQr.requestFocus()
                 }
-            }.addOnFailureListener {
-                bindingDialog.tvErrorQrPass.text = "Gagal verifikasi password. Cek koneksi!"
-                bindingDialog.tvErrorQrPass.visibility = View.VISIBLE
-            }
         }
 
         dialog.show()
@@ -381,8 +371,6 @@ class SettingFragment : Fragment() {
 
         bindingDialog.btnCloseUbahPass.setOnClickListener { dialog.dismiss() }
         bindingDialog.btnBatalUbahPass.setOnClickListener { dialog.dismiss() }
-
-
 
         bindingDialog.btnSimpanPassBaru.setOnClickListener {
             val passBaru = bindingDialog.etPassBaru.text.toString().trim()
@@ -404,11 +392,20 @@ class SettingFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            FirebaseDatabase.getInstance().getReference("admin_account/password").setValue(passBaru).addOnSuccessListener {
-                dialog.dismiss()
-                showSuccessDialog("Password Berhasil\nDiperbarui !")
-            }.addOnFailureListener { e ->
-                bindingDialog.tvErrorUbahPass.text = "Gagal mengubah password: ${e.message}"
+            // Ubah Password Resmi di Server Firebase Authentication
+            val user = FirebaseAuth.getInstance().currentUser
+            if (user != null) {
+                user.updatePassword(passBaru)
+                    .addOnSuccessListener {
+                        dialog.dismiss()
+                        showSuccessDialog("Password Berhasil\nDiperbarui !")
+                    }
+                    .addOnFailureListener { e ->
+                        bindingDialog.tvErrorUbahPass.text = "Gagal memperbarui: ${e.message}"
+                        bindingDialog.tvErrorUbahPass.visibility = View.VISIBLE
+                    }
+            } else {
+                bindingDialog.tvErrorUbahPass.text = "Sesi admin tidak ditemukan. Silakan re-login!"
                 bindingDialog.tvErrorUbahPass.visibility = View.VISIBLE
             }
         }
@@ -430,10 +427,10 @@ class SettingFragment : Fragment() {
             dialog.dismiss()
 
             // 1. Hapus Sesi Login Admin dari Firebase
-            com.google.firebase.auth.FirebaseAuth.getInstance().signOut()
+            FirebaseAuth.getInstance().signOut()
 
             // 2. Pindah ke LoginActivity & Bersihkan Halaman Sebelumnya (Backstack)
-            val intent = Intent(requireContext(), com.kusumamotors.admin.activity.LoginActivity::class.java).apply {
+            val intent = Intent(requireContext(), LoginActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
             startActivity(intent)
@@ -447,7 +444,6 @@ class SettingFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        // Hapus listener Firebase saat meninggalkan Fragment agar tidak terjadi penumpukan/geser-geser
         settingsListener?.let { dbRefSettings.removeEventListener(it) }
         _binding = null
     }

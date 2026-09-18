@@ -67,11 +67,22 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:ellipsize="end"
-                    android:maxLines="2"
+                    android:maxLines="3"
                     android:text="Catatan Admin: -"
                     android:textColor="#0284C7"
                     android:textSize="12sp"
                     android:textStyle="italic" />
+
+                <TextView
+                    android:id="@+id/tvServisKembaliRiwayat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="🔄 Servis Kembali: 23-10-2026"
+                    android:textColor="#16A34A"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- Badge Status Statis -->

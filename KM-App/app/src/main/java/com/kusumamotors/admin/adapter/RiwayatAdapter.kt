@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.text.HtmlCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.kusumamotors.admin.databinding.ItemAntreanRiwayatBinding
 import com.kusumamotors.admin.model.Antrean
@@ -36,7 +37,7 @@ class RiwayatAdapter(
             val currentMonthKey = getMonthYearKey(currentItem.tanggalReservasi)
             val prevMonthKey = prevItem?.let { getMonthYearKey(it.tanggalReservasi) }
 
-            // Header Grup Bulan (Contoh: Agustus 2026 (24))
+            // 1. Header Grup Bulan (Contoh: Agustus 2026 (24))
             if (prevItem == null || prevMonthKey != currentMonthKey) {
                 val totalInMonth = listAntrean.count { getMonthYearKey(it.tanggalReservasi) == currentMonthKey }
                 tvHeaderBulanGroup.visibility = View.VISIBLE
@@ -45,29 +46,46 @@ class RiwayatAdapter(
                 tvHeaderBulanGroup.visibility = View.GONE
             }
 
-            // Teks Data
+            // 2. Teks Plat & Nama Pelanggan (Tetap Hitam Clean)
             tvPlatDanNamaRiwayat.text = "${currentItem.platNomor} - ${currentItem.displayNama}"
 
+            // 3. Format Waktu Servis
             val jamStr = currentItem.displayJam
             val tglStrFormatted = formatTanggalLengkap(currentItem.tanggalReservasi)
             tvWaktuRiwayat.text = if (jamStr.isNotEmpty()) "$tglStrFormatted - $jamStr" else tglStrFormatted
 
-            // Prioritas: Utamakan Catatan Admin -> Keluhan Pelanggan -> Strip (-)
-            val catatanAdminText = currentItem.catatanAdmin
-            if (catatanAdminText.isNotEmpty()) {
-                tvCatatanRiwayat.text = "Catatan Admin: $catatanAdminText"
+            val isSelesai = currentItem.status == "Selesai" || currentItem.status == "ACC"
+
+            // 4. Logika Pewarnaan Teks Catatan & Servis Kembali
+            if (isSelesai) {
+                // STATUS SELESAI
+                tvStatusRiwayatBadge.text = "Selesai"
+                tvStatusRiwayatBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2196F3")) // Biru
+
+                // Set Catatan Admin (Warna Biru)
+                val catatan = currentItem.catatanAdmin.ifEmpty { "-" }
+                tvCatatanRiwayat.text = "Catatan Admin: $catatan"
+                tvCatatanRiwayat.setTextColor(Color.parseColor("#0284C7"))
+
+                // Set Servis Kembali (Warna Hijau & Dedicated Row)
+                if (currentItem.tanggalReminder.isNotEmpty()) {
+                    tvServisKembaliRiwayat.visibility = View.VISIBLE
+                    tvServisKembaliRiwayat.text = "🔄 Servis Kembali: ${currentItem.tanggalReminder}"
+                } else {
+                    tvServisKembaliRiwayat.visibility = View.GONE
+                }
             } else {
-                tvCatatanRiwayat.text = "Catatan Admin: -"
+                // STATUS DITUNDA (Badge Merah)
+                tvStatusRiwayatBadge.text = "Ditunda"
+                tvStatusRiwayatBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E53935"))
+
+                val catatanDitunda = currentItem.catatanAdmin.ifEmpty { "-" }
+                val htmlContent = "<font color='#DC2626'>Catatan Ditunda: $catatanDitunda</font>"
+
+                tvCatatanRiwayat.text = HtmlCompat.fromHtml(htmlContent, HtmlCompat.FROM_HTML_MODE_LEGACY)
             }
 
-            // Status Badge Statis (Selesai -> Biru, Ditunda -> Merah)
-            val isSelesai = currentItem.status == "Selesai" || currentItem.status == "ACC"
-            tvStatusRiwayatBadge.text = if (isSelesai) "Selesai" else "Ditunda"
-
-            val warnaHex = if (isSelesai) "#2196F3" else "#E53935"
-            tvStatusRiwayatBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor(warnaHex))
-
-            // Klik Item
+            // Klik Item Card
             cardRiwayatItem.setOnClickListener { onItemClick(currentItem) }
         }
     }

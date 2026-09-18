@@ -48,39 +48,55 @@ class AntreanAdapter(
             val keluhanText = item.displayCatatan
             tvKeluhan.text = if (keluhanText.isNotEmpty()) "Keluhan: $keluhanText" else "Keluhan: -"
 
-            // 4. Tampilkan Catatan Admin (Hanya Jika Status Selesai)
-            if (item.status == "Selesai" && item.catatanAdmin.isNotEmpty()) {
+            // 4. Tampilkan Catatan Admin (Jika Status Selesai / ACC)
+            val isSelesai = item.status == "Selesai" || item.status == "ACC"
+            if (isSelesai && item.catatanAdmin.isNotEmpty()) {
                 tvCatatanAdmin.text = "Catatan Admin: ${item.catatanAdmin}"
                 tvCatatanAdmin.visibility = View.VISIBLE
             } else {
                 tvCatatanAdmin.visibility = View.GONE
             }
 
-            // 5. Status Badge Text & Warna
-            tvStatusBadge.text = item.status
+            // 5. Status Badge Text (UI Bahasa Indonesia)
+            val statusUi = when (item.status) {
+                "Pending" -> "Menunggu"
+                "ACC" -> "Disetujui"
+                else -> item.status
+            }
+            tvStatusBadge.text = statusUi
+
             btnStatusBadge.setBackgroundResource(R.drawable.bg_badge_rounded)
 
+            // 6. Pewarnaan Badge Berdasarkan Kode Status Firebase
             val warnaHex = when (item.status) {
-                "Pending" -> "#FBC02D"
+                "Menunggu" -> "#FBC02D"
                 "Diproses" -> "#4CAF50"
                 "Ditunda" -> "#E53935"
-                "Selesai" -> "#2196F3"
+                "Selesai", "ACC" -> "#2196F3"
                 else -> "#FBC02D"
             }
             btnStatusBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor(warnaHex))
 
             cardAntrean.setOnClickListener { onItemClick(item) }
 
+            // 7. Popup Menu (Tampilan UI Bahasa Indonesia -> Output Firebase String)
             btnStatusBadge.setOnClickListener { view ->
                 val popup = PopupMenu(view.context, view)
-                popup.menu.add("Pending")
+                popup.menu.add("Menunggu")
                 popup.menu.add("Diproses")
                 popup.menu.add("Ditunda")
                 popup.menu.add("Selesai")
 
                 popup.setOnMenuItemClickListener { menuItem ->
-                    val statusBaru = menuItem.title.toString()
-                    onStatusChanged(item, statusBaru)
+                    val statusUiTerpilih = menuItem.title.toString()
+
+                    // Konversi kata UI Bahasa Indonesia kembali ke kata kunci Firebase asli
+                    val statusFirebase = when (statusUiTerpilih) {
+                        "Menunggu" -> "Pending"
+                        else -> statusUiTerpilih
+                    }
+
+                    onStatusChanged(item, statusFirebase)
                     true
                 }
                 popup.show()

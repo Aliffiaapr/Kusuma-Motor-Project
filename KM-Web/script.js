@@ -1,11 +1,11 @@
 // Import SDK Firebase Realtime Database & Auth
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, push, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, push, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // Konfigurasi firebase web
 const firebaseConfig = {
-  apiKey: "FIREBASE_API_KEY",
+  apiKey: "AIzaSyDnAat9eADWe6NgGCWRnm9rBtT9hyF1mF0",
   authDomain: "kusuma-motors.firebaseapp.com",
   databaseURL: "https://kusuma-motors-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "kusuma-motors",
@@ -15,12 +15,12 @@ const firebaseConfig = {
   measurementId: "G-L4VVED6ZR5"
 };
 
-// Inisialisasi Firebase app, db, auth
+// Inisialisasi Firebase app, db, dan auth
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const auth = getAuth(app);
 
-// Login customer web-side guest
+// Sesi guest anonim agar aman & memenuhi Security Rules
 signInAnonymously(auth).catch((err) => console.error("Gagal Login Anonim:", err));
 
 // Variabel data
@@ -28,6 +28,7 @@ let latitude = null;
 let longitude = null;
 let masterJamList = [];
 let bookedSlotsData = {};
+let bookedPlatesData = {};
 let isBengkelOpen = true;
 
 // Elemen tampilan web
@@ -50,6 +51,34 @@ const succJadwal = document.getElementById("succJadwal");
 const closedScreen = document.getElementById("closedScreen");
 const btnLanjutkanReservasi = document.getElementById("btnLanjutkanReservasi");
 
+// ==========================================
+// SANITASI & VALIDASI INPUT (REAL-TIME)
+// ==========================================
+
+// 1. Live Sanitasi Nama (Hanya Huruf, Angka, Spasi, Titik, Petik)
+const elemNama = document.getElementById("nama");
+if (elemNama) {
+    elemNama.addEventListener("input", (e) => {
+        e.target.value = e.target.value.replace(/[^a-zA-Z0-9. ']/g, "");
+    });
+}
+
+// 2. Live Sanitasi WhatsApp (Hanya Angka)
+const elemWa = document.getElementById("whatsapp");
+if (elemWa) {
+    elemWa.addEventListener("input", (e) => {
+        e.target.value = e.target.value.replace(/[^0-9]/g, "");
+    });
+}
+
+// 3. Live Sanitasi Plat Nomor (Otomatis KAPITAL & Tanpa Simbol)
+const elemPlat = document.getElementById("platNomor");
+if (elemPlat) {
+    elemPlat.addEventListener("input", (e) => {
+        e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g, "");
+    });
+}
+
 // Batas keluhan
 if (inputKeluhan) {
     inputKeluhan.setAttribute("maxlength", "250");
@@ -62,42 +91,21 @@ if (inputKeluhan) {
     });
 }
 
-// FCM ke aplikasi
+// Fungsi Panggil Backend Vercel untuk Kirim Notifikasi FCM
 function kirimNotifikasiKeAdmin(dataReservasi, idReservasi) {
-    const adminTokenRef = ref(db, 'admin_token');
-    
-    get(adminTokenRef).then((snapshot) => {
-        if (snapshot.exists()) {
-            const tokenAdmin = snapshot.val();
-            
-            // Payload Notifikasi FCM
-            const fcmPayload = {
-                to: tokenAdmin,
-                notification: {
-                    title: `🔔 RESERVASI BARU! (${dataReservasi.platNomor})`,
-                    body: `${dataReservasi.nama} - ${dataReservasi.layanan} (${dataReservasi.tanggalReservasi} | ${dataReservasi.jamServis})`,
-                    sound: "default"
-                },
-                data: {
-                    id_reservasi: idReservasi,
-                    plat: dataReservasi.platNomor
-                }
-            };
-
-            // Panggil FCM via CORS Proxy agar lolos dari aturan CORS browser
-            const proxyUrl = "https://corsproxy.io/?" + encodeURIComponent("https://fcm.googleapis.com/fcm/send");
-
-            fetch(proxyUrl, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "key=FCM_SERVER_KEY" 
-                },
-                body: JSON.stringify(fcmPayload)
-            }).then(res => console.log("Status FCM Sent:", res.status))
-              .catch(err => console.error("Gagal kirim FCM:", err));
-        }
-    }).catch(err => console.error("Gagal ambil token admin:", err));
+    fetch("https://km-be-orpin.vercel.app/api/send-notification", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            idReservasi: idReservasi,
+            dataReservasi: dataReservasi
+        })
+    })
+    .then(res => res.json())
+    .then(data => console.log("Status FCM Backend:", data))
+    .catch(err => console.error("Gagal kirim via Backend:", err));
 }
 
 // Atur format tanggal yyyy-mm-dd
@@ -142,7 +150,7 @@ function updateTanggalBerdasarkanLayanan(layanan) {
     renderJamOptions();
 }
 
-// Render opsi jam dropdwon
+// Render opsi jam dropdown
 function renderJamOptions() {
     selectJam.innerHTML = '<option value="">-- Pilih Jam Servis --</option>';
 
@@ -249,6 +257,12 @@ onValue(slotTerisiRef, (snapshot) => {
     renderJamOptions();
 });
 
+// Listener plat terisi
+const platTerisiRef = ref(db, 'plat_terisi');
+onValue(platTerisiRef, (snapshot) => {
+    bookedPlatesData = snapshot.exists() ? snapshot.val() : {};
+});
+
 // Listener formulir awalan
 updateTanggalBerdasarkanLayanan(layananSelect.value);
 
@@ -308,9 +322,50 @@ btnLokasi.addEventListener("click", () => {
     }
 });
 
-// Submit reservasi dan warning ifempty
+// Submit reservasi dan warning ifempty / invalid format
 formReservasi.addEventListener("submit", (e) => {
     e.preventDefault();
+
+    const inputNama = document.getElementById("nama").value.trim();
+    const inputWa = document.getElementById("whatsapp").value.trim();
+    const inputPlat = document.getElementById("platNomor").value.toUpperCase().trim();
+
+    // 1. Validasi Nama
+    if (!inputNama) {
+        alert("Silakan isi Nama Pemilik kendaraan!");
+        return;
+    }
+    const regexNama = /^[a-zA-Z0-9. ']+$/;
+    if (!regexNama.test(inputNama)) {
+        alert("⚠️ NAMA TIDAK VALID!\n\nNama hanya boleh berisi huruf, angka, titik, dan petik (tanpa simbol aneh).");
+        return;
+    }
+
+    // 2. Validasi WhatsApp
+    if (!inputWa) {
+        alert("Silakan isi Nomor WhatsApp!");
+        return;
+    }
+    const regexWa = /^[0-9]+$/;
+    if (!regexWa.test(inputWa)) {
+        alert("⚠️ NOMOR WHATSAPP TIDAK VALID!\n\nNomor WhatsApp hanya boleh berupa angka murni.");
+        return;
+    }
+    if (inputWa.length < 8 || inputWa.length > 16) {
+        alert("⚠️ NOMOR WHATSAPP TIDAK VALID!\n\nNomor WhatsApp harus terdiri dari 8 hingga 16 digit angka.");
+        return;
+    }
+
+    // 3. Validasi Plat Nomor
+    if (!inputPlat) {
+        alert("Silakan isi Plat Nomor kendaraan!");
+        return;
+    }
+    const regexPlat = /^[a-zA-Z0-9 ]+$/;
+    if (!regexPlat.test(inputPlat)) {
+        alert("⚠️ PLAT NOMOR TIDAK VALID!\n\nPlat nomor hanya boleh berisi huruf, angka, dan spasi (tanpa simbol aneh).");
+        return;
+    }
 
     if (!layananSelect.value) {
         alert("Silakan pilih Jenis Layanan terlebih dahulu!");
@@ -350,10 +405,10 @@ formReservasi.addEventListener("submit", (e) => {
         return;
     }
 
-    const inputPlat = document.getElementById("platNomor").value.toUpperCase().trim();
     const inputTgl = inputTanggal.value;
     const jamSelected = selectJam.value;
     const jamKey = sanitizeJamKey(jamSelected);
+    const platKey = sanitizeJamKey(inputPlat);
 
     if (bookedSlotsData[inputTgl] && bookedSlotsData[inputTgl][jamKey] === true) {
         alert("⚠️ MAAF, JAM SERVIS TERSEBUT BARU SAJA DI-BOOKING!\n\nSilakan pilih jam servis lainnya.");
@@ -361,9 +416,14 @@ formReservasi.addEventListener("submit", (e) => {
         return;
     }
 
+    if (bookedPlatesData[inputTgl] && bookedPlatesData[inputTgl][platKey] === true) {
+        alert(`⚠️ RESERVASI GAGAL!\n\nKendaraan dengan plat nomor [${inputPlat}] sudah terdaftar melakukan reservasi pada tanggal ${inputTgl}.\n\nSilakan reservasi di hari yang berbeda.`);
+        return;
+    }
+
     const dataReservasi = {
-        nama: document.getElementById("nama").value,
-        whatsapp: document.getElementById("whatsapp").value,
+        nama: inputNama,
+        whatsapp: inputWa,
         platNomor: inputPlat,
         jenisMobil: document.getElementById("jenisMobil").value,
         layanan: layananSelect.value,
@@ -383,9 +443,11 @@ formReservasi.addEventListener("submit", (e) => {
     const updates = {};
     updates[`/reservasi/${newKey}`] = dataReservasi;
     updates[`/slot_terisi/${inputTgl}/${jamKey}`] = true;
+    updates[`/plat_terisi/${inputTgl}/${platKey}`] = true;
 
     update(ref(db), updates)
         .then(() => {
+            // Panggil backend Vercel untuk kirim FCM
             kirimNotifikasiKeAdmin(dataReservasi, newKey);
 
             if (formReservasi) formReservasi.style.display = "none";

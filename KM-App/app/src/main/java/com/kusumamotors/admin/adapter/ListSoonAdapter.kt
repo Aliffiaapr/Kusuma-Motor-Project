@@ -52,36 +52,45 @@ class ListSoonAdapter(
                 currentItem.layanan
             }
 
-            // Status Badge (Standardisasi ACC / Soon / Ditunda)
-            val currentStatus = when (currentItem.status) {
-                "ACC", "Diproses", "Selesai" -> "ACC"
+            // Pemetaan Status dari Firebase ke UI Bahasa Indonesia
+            val statusUi = when (currentItem.status) {
+                "ACC", "Diproses", "Selesai" -> "Dikonfirmasi"
                 "Ditunda", "Batal" -> "Ditunda"
-                else -> "Soon"
+                else -> "Mendatang"
             }
-            tvStatusSoonBadge.text = currentStatus
+            tvStatusSoonBadge.text = statusUi
 
-            // Warna Badge Khas List Soon
-            val warnaHex = when (currentStatus) {
-                "ACC" -> "#00E676"     // Hijau Cerah
-                "Soon" -> "#FFC107"    // Kuning Cerah
-                "Ditunda" -> "#E53935" // Merah
-                else -> "#FFC107"
+            // Warna Badge Khas List Soon (Mengikuti Tampilan UI Bahasa Indonesia)
+            val warnaHex = when (statusUi) {
+                "Dikonfirmasi" -> "#0D9488"
+                "Mendatang" -> "#F59342"
+                "Ditunda"   -> "#E53935"
+                else        -> "#FFC107"
             }
             btnStatusSoon.backgroundTintList = ColorStateList.valueOf(Color.parseColor(warnaHex))
 
             // Event Klik Card
             cardSoonItem.setOnClickListener { onItemClick(currentItem) }
 
-            // Event Popup Menu Dropdown Badge (3 Opsi Sesuai Figma)
+            // Event Popup Menu Dropdown Badge (Pilihan UI Bahasa Indonesia -> Simpan String Firebase)
             btnStatusSoon.setOnClickListener { view ->
                 val popup = PopupMenu(context, view)
-                popup.menu.add("ACC")
-                popup.menu.add("Soon")
+                popup.menu.add("Dikonfirmasi")
+                popup.menu.add("Mendatang")
                 popup.menu.add("Ditunda")
 
                 popup.setOnMenuItemClickListener { menuItem ->
-                    val statusBaru = menuItem.title.toString()
-                    onStatusChanged(currentItem, statusBaru)
+                    val statusUiTerpilih = menuItem.title.toString()
+
+                    // Konversi kata UI Bahasa Indonesia kembali ke nilai Firebase asli
+                    val statusFirebase = when (statusUiTerpilih) {
+                        "Dikonfirmasi" -> "ACC"
+                        "Mendatang" -> "Soon"
+                        "Ditunda"   -> "Ditunda"
+                        else        -> statusUiTerpilih
+                    }
+
+                    onStatusChanged(currentItem, statusFirebase)
                     true
                 }
                 popup.show()

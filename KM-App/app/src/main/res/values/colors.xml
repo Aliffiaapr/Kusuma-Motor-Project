@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="badge_pending">#FBC02D</color>
-    <color name="badge_diproses">#4CAF50</color>
-    <color name="badge_ditunda">#E53935</color>
-    <color name="badge_selesai">#2196F3</color>
+    <!-- Warna Dasar -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+
+    <!-- Warna Utama & Top Bar -->
+    <color name="top_bar_black">#111827</color> <!-- Header Atas Hitam -->
+    <color name="primary_blue">#0284C7</color>  <!-- Biru Utama (Ikon Aktif) -->
+    <color name="primary_blue_light">#E0F2FE</color> <!-- Latar Indikator Menu Aktif -->
+
+    <!-- Warna Netral & Background -->
+    <color name="app_bg">#F0F8FF</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="text_main">#0F172A</color>
+    <color name="text_muted">#64748B</color>    <!-- Abu-abu (Ikon Mati) -->
+
+    <!-- Operasional -->
+    <color name="status_buka">#16A34A</color>
+    <color name="status_tutup">#9CA3AF</color>
+    <color name="danger_red">#DC2626</color>
 </resources>

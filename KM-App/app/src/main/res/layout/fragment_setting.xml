@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#EAF4FB"
+    android:background="@color/app_bg"
     android:fillViewport="true">
 
     <LinearLayout
@@ -12,33 +12,35 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Header Title Box -->
-        <LinearLayout
+        <!-- HEADER TOP BAR: Judul & Tanggal (Berdampingan Kiri - Kanan) -->
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:background="@drawable/bg_card_white"
-            android:padding="16dp">
+            android:layout_marginBottom="16dp">
 
+            <!-- Judul Pengaturan (Kiri) -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="SETTING"
-                android:textColor="#000000"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:text="PENGATURAN"
+                android:textColor="@color/text_main"
                 android:textSize="20sp"
                 android:textStyle="bold" />
-        </LinearLayout>
 
-        <!-- Tanggal Hari Ini -->
-        <TextView
-            android:id="@+id/tvTanggalSetting"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:text="Senin, 12 Januari 2026"
-            android:textColor="#000000"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            <!-- Tanggal Hari Ini (Kanan) -->
+            <TextView
+                android:id="@+id/tvTanggalSetting"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:text="Senin, 12 Januari 2026"
+                android:textColor="@color/text_muted"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </RelativeLayout>
 
         <!-- SECTION: SUPERADMIN -->
         <TextView
@@ -46,7 +48,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="6dp"
             android:text="SUPERADMIN"
-            android:textColor="#444444"
+            android:textColor="@color/text_muted"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -63,7 +65,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Kusuma Motors Admin"
-                android:textColor="#000000"
+                android:textColor="@color/text_main"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -72,8 +74,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="kusuma.admin@gmail.com"
-                android:textColor="#555555"
+                android:text="riyanshunandar18@gmail.com"
+                android:textColor="@color/text_muted"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -83,7 +85,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="6dp"
             android:text="OPERASIONAL"
-            android:textColor="#444444"
+            android:textColor="@color/text_muted"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -102,7 +104,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Status hari ini (Buka / Libur)"
-                android:textColor="#000000"
+                android:textColor="@color/text_main"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -126,7 +128,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Jam Operasional hari ini:"
-                android:textColor="#000000"
+                android:textColor="@color/text_main"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -146,7 +148,7 @@
                     android:gravity="center"
                     android:paddingVertical="10dp"
                     android:text="07:00"
-                    android:textColor="#000000"
+                    android:textColor="@color/text_main"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -155,7 +157,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="12dp"
                     android:text="s/d"
-                    android:textColor="#000000"
+                    android:textColor="@color/text_muted"
                     android:textSize="14sp" />
 
                 <TextView
@@ -167,7 +169,7 @@
                     android:gravity="center"
                     android:paddingVertical="10dp"
                     android:text="16:00"
-                    android:textColor="#000000"
+                    android:textColor="@color/text_main"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -178,9 +180,9 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:layout_marginTop="12dp"
-                android:backgroundTint="#4EFA83"
+                android:backgroundTint="@color/primary_blue"
                 android:text="Simpan"
-                android:textColor="#000000"
+                android:textColor="@color/white"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 app:cornerRadius="8dp" />
@@ -192,7 +194,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="6dp"
             android:text="TAMPILAN"
-            android:textColor="#444444"
+            android:textColor="@color/text_muted"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -208,7 +210,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Ukuran Font Aplikasi"
-                android:textColor="#000000"
+                android:textColor="@color/text_main"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -249,7 +251,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="6dp"
             android:text="PENGATURAN QR"
-            android:textColor="#444444"
+            android:textColor="@color/text_muted"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -270,7 +272,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="QR Code Booking"
-                android:textColor="#000000"
+                android:textColor="@color/text_main"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -278,7 +280,7 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:src="@android:drawable/ic_media_play"
-                app:tint="#444444" />
+                app:tint="@color/text_muted" />
         </LinearLayout>
 
         <!-- SECTION: KEAMANAN -->
@@ -287,7 +289,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="6dp"
             android:text="KEAMANAN"
-            android:textColor="#444444"
+            android:textColor="@color/text_muted"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -308,7 +310,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Ubah Password Admin"
-                android:textColor="#000000"
+                android:textColor="@color/text_main"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -316,14 +318,14 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:src="@android:drawable/ic_media_play"
-                app:tint="#444444" />
+                app:tint="@color/text_muted" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/btnLogout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
+            android:layout_marginBottom="80dp"
             android:background="@drawable/bg_card_white"
             android:clickable="true"
             android:focusable="true"
@@ -335,7 +337,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Logout"
-                android:textColor="#E53935"
+                android:textColor="@color/danger_red"
                 android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>

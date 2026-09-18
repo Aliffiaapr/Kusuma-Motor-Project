@@ -69,6 +69,8 @@
                     android:layout_marginBottom="12dp"
                     android:background="#EAF4F9"
                     android:hint="mis. H 3154 AJ"
+                    android:digits="ABCDEFGHIJKLMOPQRSTUVWXYZ0123456789 "
+                    android:inputType="textCapCharacters"
                     android:paddingHorizontal="12dp"
                     android:textSize="13sp" />
 
@@ -107,6 +109,7 @@
                     android:layout_marginBottom="12dp"
                     android:background="#EAF4F9"
                     android:hint="mis. 082 3234 567 343"
+                    android:digits="0123456789"
                     android:inputType="phone"
                     android:paddingHorizontal="12dp"
                     android:textSize="13sp" />
