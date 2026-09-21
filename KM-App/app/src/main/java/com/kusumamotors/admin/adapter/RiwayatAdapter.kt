@@ -37,7 +37,6 @@ class RiwayatAdapter(
             val currentMonthKey = getMonthYearKey(currentItem.tanggalReservasi)
             val prevMonthKey = prevItem?.let { getMonthYearKey(it.tanggalReservasi) }
 
-            // 1. Header Grup Bulan (Contoh: Agustus 2026 (24))
             if (prevItem == null || prevMonthKey != currentMonthKey) {
                 val totalInMonth = listAntrean.count { getMonthYearKey(it.tanggalReservasi) == currentMonthKey }
                 tvHeaderBulanGroup.visibility = View.VISIBLE
@@ -46,28 +45,22 @@ class RiwayatAdapter(
                 tvHeaderBulanGroup.visibility = View.GONE
             }
 
-            // 2. Teks Plat & Nama Pelanggan (Tetap Hitam Clean)
             tvPlatDanNamaRiwayat.text = "${currentItem.platNomor} - ${currentItem.displayNama}"
 
-            // 3. Format Waktu Servis
             val jamStr = currentItem.displayJam
             val tglStrFormatted = formatTanggalLengkap(currentItem.tanggalReservasi)
             tvWaktuRiwayat.text = if (jamStr.isNotEmpty()) "$tglStrFormatted - $jamStr" else tglStrFormatted
 
             val isSelesai = currentItem.status == "Selesai" || currentItem.status == "ACC"
 
-            // 4. Logika Pewarnaan Teks Catatan & Servis Kembali
             if (isSelesai) {
-                // STATUS SELESAI
                 tvStatusRiwayatBadge.text = "Selesai"
                 tvStatusRiwayatBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2196F3")) // Biru
 
-                // Set Catatan Admin (Warna Biru)
                 val catatan = currentItem.catatanAdmin.ifEmpty { "-" }
                 tvCatatanRiwayat.text = "Catatan Admin: $catatan"
                 tvCatatanRiwayat.setTextColor(Color.parseColor("#0284C7"))
 
-                // Set Servis Kembali (Warna Hijau & Dedicated Row)
                 if (currentItem.tanggalReminder.isNotEmpty()) {
                     tvServisKembaliRiwayat.visibility = View.VISIBLE
                     tvServisKembaliRiwayat.text = "🔄 Servis Kembali: ${currentItem.tanggalReminder}"
@@ -75,7 +68,6 @@ class RiwayatAdapter(
                     tvServisKembaliRiwayat.visibility = View.GONE
                 }
             } else {
-                // STATUS DITUNDA (Badge Merah)
                 tvStatusRiwayatBadge.text = "Ditunda"
                 tvStatusRiwayatBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E53935"))
 
@@ -85,7 +77,6 @@ class RiwayatAdapter(
                 tvCatatanRiwayat.text = HtmlCompat.fromHtml(htmlContent, HtmlCompat.FROM_HTML_MODE_LEGACY)
             }
 
-            // Klik Item Card
             cardRiwayatItem.setOnClickListener { onItemClick(currentItem) }
         }
     }
@@ -99,7 +90,7 @@ class RiwayatAdapter(
 
     private fun getMonthYearKey(tanggalStr: String): String {
         return try {
-            tanggalStr.substring(0, 7) // Ambil YYYY-MM
+            tanggalStr.substring(0, 7)
         } catch (e: Exception) {
             ""
         }

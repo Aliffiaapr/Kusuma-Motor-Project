@@ -120,6 +120,17 @@ class MainActivity : AppCompatActivity() {
                     val item = snapshot.getValue(Antrean::class.java)
                     if (item != null) {
                         item.id = snapshot.key ?: ""
+
+                        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                        val tglHariIni = sdf.format(Date())
+
+                        val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
+
+                        if (item.tanggalReservasi == tglHariIni) {
+                            bottomNav.selectedItemId = R.id.nav_home
+                        } else {
+                            bottomNav.selectedItemId = R.id.nav_soon
+                        }
                         showDialogDetailNotifikasi(item)
                     }
                 }

@@ -35,7 +35,6 @@ class ListSoonAdapter(
         val prevItem = if (position > 0) listAntrean[position - 1] else null
 
         with(holder.binding) {
-            // Pengelompokan Header Tanggal (Format Rapi: Rabu, 19 Agustus 2026)
             if (prevItem == null || prevItem.tanggalReservasi != currentItem.tanggalReservasi) {
                 tvHeaderTanggalGroup.visibility = View.VISIBLE
                 tvHeaderTanggalGroup.text = formatHeaderTanggal(currentItem.tanggalReservasi)
@@ -43,7 +42,6 @@ class ListSoonAdapter(
                 tvHeaderTanggalGroup.visibility = View.GONE
             }
 
-            // Teks Card
             tvPlatDanNamaSoon.text = "${currentItem.platNomor} - ${currentItem.displayNama}"
             val jamStr = currentItem.displayJam
             tvWaktuLayananSoon.text = if (jamStr.isNotEmpty()) {
@@ -52,15 +50,12 @@ class ListSoonAdapter(
                 currentItem.layanan
             }
 
-            // Pemetaan Status dari Firebase ke UI Bahasa Indonesia
             val statusUi = when (currentItem.status) {
                 "ACC", "Diproses", "Selesai" -> "Dikonfirmasi"
                 "Ditunda", "Batal" -> "Ditunda"
                 else -> "Mendatang"
             }
             tvStatusSoonBadge.text = statusUi
-
-            // Warna Badge Khas List Soon (Mengikuti Tampilan UI Bahasa Indonesia)
             val warnaHex = when (statusUi) {
                 "Dikonfirmasi" -> "#0D9488"
                 "Mendatang" -> "#F59342"
@@ -69,10 +64,8 @@ class ListSoonAdapter(
             }
             btnStatusSoon.backgroundTintList = ColorStateList.valueOf(Color.parseColor(warnaHex))
 
-            // Event Klik Card
             cardSoonItem.setOnClickListener { onItemClick(currentItem) }
 
-            // Event Popup Menu Dropdown Badge (Pilihan UI Bahasa Indonesia -> Simpan String Firebase)
             btnStatusSoon.setOnClickListener { view ->
                 val popup = PopupMenu(context, view)
                 popup.menu.add("Dikonfirmasi")
@@ -81,8 +74,6 @@ class ListSoonAdapter(
 
                 popup.setOnMenuItemClickListener { menuItem ->
                     val statusUiTerpilih = menuItem.title.toString()
-
-                    // Konversi kata UI Bahasa Indonesia kembali ke nilai Firebase asli
                     val statusFirebase = when (statusUiTerpilih) {
                         "Dikonfirmasi" -> "ACC"
                         "Mendatang" -> "Soon"
@@ -105,7 +96,6 @@ class ListSoonAdapter(
         notifyDataSetChanged()
     }
 
-    // HELPER: Mengubah format string "yyyy-MM-dd" menjadi "Hari, d MMMM yyyy"
     private fun formatHeaderTanggal(tanggalStr: String): String {
         return try {
             val sdfInput = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())

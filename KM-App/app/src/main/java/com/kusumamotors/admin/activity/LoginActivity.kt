@@ -21,7 +21,6 @@ class LoginActivity : AppCompatActivity() {
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Inisialisasi Firebase Auth
         auth = FirebaseAuth.getInstance()
 
         binding.btnLogin.setOnClickListener {
@@ -64,7 +63,6 @@ class LoginActivity : AppCompatActivity() {
             }
         }
 
-        // Fitur Lupa Password -> Buka WhatsApp Developer
         binding.tvLupaPassword.setOnClickListener {
             try {
                 val pesan = "Halo Kak, saya admin Kusuma Motors lupa akses login. Mohon bantu reset akun."
@@ -78,7 +76,6 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    // Auto-Login: Jika sesi admin masih aktif, langsung buka Dashboard
     override fun onStart() {
         super.onStart()
         if (FirebaseAuth.getInstance().currentUser != null) {
