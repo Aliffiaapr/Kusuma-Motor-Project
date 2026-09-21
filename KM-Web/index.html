@@ -10,15 +10,12 @@
 <body>
 
     <div class="card-container">
-        <!-- Header halaman -->
         <header class="header">
             <h1>Kusuma Motors</h1>
-            <p>Formulir Reservasi Servis Digital</p>
+            <p>Reservasi Service Mobil</p>
         </header>
 
-        <!-- Form reservasi -->
         <form id="formReservasi">
-            
             <div class="form-group">
                 <label for="nama">Nama Lengkap</label>
                 <input type="text" id="nama" placeholder="Masukkan nama Anda" required>
@@ -72,7 +69,7 @@
 
             <div class="form-group">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                    <label for="keluhan" style="margin-bottom: 0;">Catatan Servis / Keluhan</label>
+                    <label for="keluhan" style="margin-bottom: 0;">Keluhan</label>
                     <small id="charCounter" style="color: #6b7280; font-size: 12px; font-weight: bold;">0/250</small>
                 </div>
                 <textarea id="keluhan" rows="3" maxlength="250" placeholder="Jelaskan keluhan mobil Anda..."></textarea>
@@ -83,14 +80,14 @@
             </button>
         </form>
 
-        <!-- Tampilan konfirmasi berhasil -->
-        <div id="successScreen" style="display: none; text-align: center; padding: 20px 10px;">
-            <div style="font-size: 56px; margin-bottom: 8px;">🎉</div>
+        <!-- Konfirmasi berhasil -->
+        <div id="successScreen" style="display: none; text-align: center; padding: 0 20px 16px 10px;">
+            <div style="font-size: 56px; line-height: 1; margin-bottom: 12px; display: inline-block;">🎉</div>
             <h2 style="color: #16a34a; font-weight: bold; font-size: 20px; margin-bottom: 8px;">
-                RESERVASI BERHASIL TERKIRIM!
+                YEYY, RESERVASI BERHASIL TERKIRIM!
             </h2>
             <p style="color: #4b5563; font-size: 13px; margin-bottom: 20px; line-height: 1.5;">
-                Terima kasih, data reservasi Anda telah kami terima.<br>Pihak <strong>Kusuma Motors</strong> akan segera mengonfirmasi via WhatsApp.
+                Terima kasih, data reservasi Anda telah kami terima.<br>Pihak <strong>Kusuma Motors</strong> akan segera mengkonfirmasi via WhatsApp.
             </p>
 
             <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; margin-bottom: 20px; text-align: left;">
@@ -100,15 +97,15 @@
             </div>
 
             <button id="btnReservasiLagi" type="button" class="btn-primary" style="background-color: #0284c7;">
-                + Reservasi Mobil Lain / Kembali
+                + Reservasi Kembali
             </button>
         </div>
 
-        <!-- Tampilan untuk libur dan tutup -->
-        <div id="closedScreen" style="display: none; text-align: center; padding: 20px 10px;">
-            <div style="font-size: 56px; margin-bottom: 8px;">🛑</div>
+        <!-- Informasi Libur -->
+        <div id="closedScreen" style="display: none; text-align: center; padding: 0 20px 16px 16px;">
+            <div style="font-size: 56px; line-height: 1; margin-bottom: 12px; display: inline-block;">🙏</div>
             <h2 style="color: #dc2626; font-weight: bold; font-size: 20px; margin-bottom: 8px;">
-                BENGKEL SEDANG LIBUR / TUTUP
+                YAHH, BENGKEL SEDANG LIBUR
             </h2>
             <p style="color: #4b5563; font-size: 13px; margin-bottom: 20px; line-height: 1.5;">
                 Mohon maaf, saat ini <strong>Kusuma Motors</strong> sedang tidak beroperasional.<br>

@@ -20,7 +20,6 @@ const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const auth = getAuth(app);
 
-// Sesi guest anonim agar aman & memenuhi Security Rules
 signInAnonymously(auth).catch((err) => console.error("Gagal Login Anonim:", err));
 
 // Variabel data
@@ -51,11 +50,6 @@ const succJadwal = document.getElementById("succJadwal");
 const closedScreen = document.getElementById("closedScreen");
 const btnLanjutkanReservasi = document.getElementById("btnLanjutkanReservasi");
 
-// ==========================================
-// SANITASI & VALIDASI INPUT (REAL-TIME)
-// ==========================================
-
-// 1. Live Sanitasi Nama (Hanya Huruf, Angka, Spasi, Titik, Petik)
 const elemNama = document.getElementById("nama");
 if (elemNama) {
     elemNama.addEventListener("input", (e) => {
@@ -63,7 +57,6 @@ if (elemNama) {
     });
 }
 
-// 2. Live Sanitasi WhatsApp (Hanya Angka)
 const elemWa = document.getElementById("whatsapp");
 if (elemWa) {
     elemWa.addEventListener("input", (e) => {
@@ -71,7 +64,6 @@ if (elemWa) {
     });
 }
 
-// 3. Live Sanitasi Plat Nomor (Otomatis KAPITAL & Tanpa Simbol)
 const elemPlat = document.getElementById("platNomor");
 if (elemPlat) {
     elemPlat.addEventListener("input", (e) => {
@@ -79,7 +71,6 @@ if (elemPlat) {
     });
 }
 
-// Batas keluhan
 if (inputKeluhan) {
     inputKeluhan.setAttribute("maxlength", "250");
     inputKeluhan.addEventListener("input", () => {
@@ -91,7 +82,6 @@ if (inputKeluhan) {
     });
 }
 
-// Fungsi Panggil Backend Vercel untuk Kirim Notifikasi FCM
 function kirimNotifikasiKeAdmin(dataReservasi, idReservasi) {
     fetch("https://km-be-orpin.vercel.app/api/send-notification", {
         method: "POST",
@@ -108,7 +98,6 @@ function kirimNotifikasiKeAdmin(dataReservasi, idReservasi) {
     .catch(err => console.error("Gagal kirim via Backend:", err));
 }
 
-// Atur format tanggal yyyy-mm-dd
 function getLocalDateString(d = new Date()) {
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -116,12 +105,11 @@ function getLocalDateString(d = new Date()) {
     return `${yyyy}-${mm}-${dd}`;
 }
 
-// Menghapus karakter lain untuk jam di fb
 function sanitizeJamKey(jamStr) {
     return jamStr.replace(/[\.\:\#\$\[\]\s]/g, "_");
 }
 
-// Setting tanggal berdasarkan jenis layanan
+
 function updateTanggalBerdasarkanLayanan(layanan) {
     inputTanggal.type = "date";
 
@@ -150,7 +138,6 @@ function updateTanggalBerdasarkanLayanan(layanan) {
     renderJamOptions();
 }
 
-// Render opsi jam dropdown
 function renderJamOptions() {
     selectJam.innerHTML = '<option value="">-- Pilih Jam Servis --</option>';
 
@@ -250,7 +237,7 @@ onValue(settingsRef, (snapshot) => {
     }
 });
 
-// Listener slot terisi
+// Listener slot jam terisi
 const slotTerisiRef = ref(db, 'slot_terisi');
 onValue(slotTerisiRef, (snapshot) => {
     bookedSlotsData = snapshot.exists() ? snapshot.val() : {};
@@ -330,18 +317,18 @@ formReservasi.addEventListener("submit", (e) => {
     const inputWa = document.getElementById("whatsapp").value.trim();
     const inputPlat = document.getElementById("platNomor").value.toUpperCase().trim();
 
-    // 1. Validasi Nama
+    // validasi nama
     if (!inputNama) {
         alert("Silakan isi Nama Pemilik kendaraan!");
         return;
     }
     const regexNama = /^[a-zA-Z0-9. ']+$/;
     if (!regexNama.test(inputNama)) {
-        alert("⚠️ NAMA TIDAK VALID!\n\nNama hanya boleh berisi huruf, angka, titik, dan petik (tanpa simbol aneh).");
+        alert("⚠️ NAMA TIDAK VALID!\n\nMasukkan nama dengan benar!");
         return;
     }
 
-    // 2. Validasi WhatsApp
+    // validasi nomor
     if (!inputWa) {
         alert("Silakan isi Nomor WhatsApp!");
         return;
@@ -356,22 +343,24 @@ formReservasi.addEventListener("submit", (e) => {
         return;
     }
 
-    // 3. Validasi Plat Nomor
+    // Validasi Plat nomor
     if (!inputPlat) {
         alert("Silakan isi Plat Nomor kendaraan!");
         return;
     }
     const regexPlat = /^[a-zA-Z0-9 ]+$/;
     if (!regexPlat.test(inputPlat)) {
-        alert("⚠️ PLAT NOMOR TIDAK VALID!\n\nPlat nomor hanya boleh berisi huruf, angka, dan spasi (tanpa simbol aneh).");
+        alert("⚠️ PLAT NOMOR TIDAK VALID!\n\nMasukkan plat dengan benar dan sesuai!");
         return;
     }
 
+    // Validasi jenis layanan
     if (!layananSelect.value) {
         alert("Silakan pilih Jenis Layanan terlebih dahulu!");
         return;
     }
 
+    // Validasi Tanggal
     if (!inputTanggal.value) {
         alert("Silakan pilih Tanggal Servis terlebih dahulu!");
         return;
@@ -396,12 +385,12 @@ formReservasi.addEventListener("submit", (e) => {
     }
 
     if (layananSelect.value === "Home Service" && (!latitude || !longitude)) {
-        alert("Silakan klik tombol 'Ambil Titik Lokasi Saya' terlebih dahulu untuk layanan Home Service!");
+        alert("Silahkan klik tombol 'Ambil Titik Lokasi Saya' terlebih dahulu untuk layanan Home Service!");
         return;
     }
 
     if (!selectJam.value) {
-        alert("Silakan pilih Jam Servis yang masih tersedia!");
+        alert("Silahkan pilih Jam Servis yang masih tersedia!");
         return;
     }
 
