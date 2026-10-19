@@ -57,20 +57,26 @@ class NotifikasiSchedulerWorker(
                         }
                     }
 
-                    // TIPE 3: SERVIS RUTIN PAGI JAM 08.00
+                    // TIPE 3: SERVIS RUTIN PAGI JAM 08.00 (Pengingat H-3 sebelum Tanggal Reminder)
                     "SERVIS_RUTIN_0800" -> {
+                        val calH3 = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 3) }
+                        val targetH3Str = sdf.format(calH3.time)
+
                         var reminderCount = 0
                         for (child in snapshot.children) {
                             val tglReminder = child.child("tanggalReminder").value.toString()
                             val status = child.child("status").value.toString()
-                            if (tglReminder == todayStr && (status == "Selesai" || status == "ACC")) {
+
+                            // Mengecek apakah tanggal reminder jatuh pada 3 hari lagi (H-3)
+                            if (tglReminder == targetH3Str && (status == "Selesai" || status == "ACC")) {
                                 reminderCount++
                             }
                         }
+
                         if (reminderCount > 0) {
                             tampilkanNotifikasiLokal(
-                                "🔄 Jadwal Servis Rutin Hari Ini!",
-                                "Ada $reminderCount pelanggan yang waktunya servis berkala hari ini. Klik untuk lihat list."
+                                "🔄 Pengingat Servis Rutin (H-3)!",
+                                "Ada $reminderCount pelanggan yang jadwal servis berkala 3 hari lagi. Klik untuk mengingatkan via WhatsApp."
                             )
                         }
                     }

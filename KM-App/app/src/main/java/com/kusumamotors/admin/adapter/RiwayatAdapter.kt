@@ -19,6 +19,8 @@ class RiwayatAdapter(
     private val onItemClick: (Antrean) -> Unit
 ) : RecyclerView.Adapter<RiwayatAdapter.RiwayatViewHolder>() {
 
+    private var isWaktunyaServisMode: Boolean = false
+
     inner class RiwayatViewHolder(val binding: ItemAntreanRiwayatBinding) :
         RecyclerView.ViewHolder(binding.root)
 
@@ -34,13 +36,36 @@ class RiwayatAdapter(
         val prevItem = if (position > 0) listAntrean[position - 1] else null
 
         with(holder.binding) {
-            val currentMonthKey = getMonthYearKey(currentItem.tanggalReservasi)
-            val prevMonthKey = prevItem?.let { getMonthYearKey(it.tanggalReservasi) }
+            // 1. Tentukan Key Pengelompokan Berdasarkan Mode Kartu Yang Diklik
+            val currentGroupKey = if (isWaktunyaServisMode) {
+                getReminderMonthYearKey(currentItem.tanggalReminder)
+            } else {
+                getMonthYearKey(currentItem.tanggalReservasi)
+            }
 
-            if (prevItem == null || prevMonthKey != currentMonthKey) {
-                val totalInMonth = listAntrean.count { getMonthYearKey(it.tanggalReservasi) == currentMonthKey }
+            val prevGroupKey = prevItem?.let {
+                if (isWaktunyaServisMode) {
+                    getReminderMonthYearKey(it.tanggalReminder)
+                } else {
+                    getMonthYearKey(it.tanggalReservasi)
+                }
+            }
+
+            // 2. Tampilkan Header Kelompok
+            if (prevItem == null || prevGroupKey != currentGroupKey) {
+                val totalInGroup = listAntrean.count { item ->
+                    if (isWaktunyaServisMode) {
+                        getReminderMonthYearKey(item.tanggalReminder) == currentGroupKey
+                    } else {
+                        getMonthYearKey(item.tanggalReservasi) == currentGroupKey
+                    }
+                }
                 tvHeaderBulanGroup.visibility = View.VISIBLE
-                tvHeaderBulanGroup.text = "${formatHeaderBulan(currentItem.tanggalReservasi)} ($totalInMonth)"
+                tvHeaderBulanGroup.text = if (isWaktunyaServisMode) {
+                    "⏰ Pengingat Servis: ${formatHeaderReminder(currentItem.tanggalReminder)} ($totalInGroup)"
+                } else {
+                    "${formatHeaderBulan(currentItem.tanggalReservasi)} ($totalInGroup)"
+                }
             } else {
                 tvHeaderBulanGroup.visibility = View.GONE
             }
@@ -49,13 +74,13 @@ class RiwayatAdapter(
 
             val jamStr = currentItem.displayJam
             val tglStrFormatted = formatTanggalLengkap(currentItem.tanggalReservasi)
-            tvWaktuRiwayat.text = if (jamStr.isNotEmpty()) "$tglStrFormatted - $jamStr" else tglStrFormatted
+            tvWaktuRiwayat.text = if (jamStr.isNotEmpty()) "$tglStrFormatted | $jamStr" else tglStrFormatted
 
             val isSelesai = currentItem.status == "Selesai" || currentItem.status == "ACC"
 
             if (isSelesai) {
                 tvStatusRiwayatBadge.text = "Selesai"
-                tvStatusRiwayatBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2196F3")) // Biru
+                tvStatusRiwayatBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2196F3"))
 
                 val catatan = currentItem.catatanAdmin.ifEmpty { "-" }
                 tvCatatanRiwayat.text = "Catatan Admin: $catatan"
@@ -75,6 +100,7 @@ class RiwayatAdapter(
                 val htmlContent = "<font color='#DC2626'>Catatan Ditunda: $catatanDitunda</font>"
 
                 tvCatatanRiwayat.text = HtmlCompat.fromHtml(htmlContent, HtmlCompat.FROM_HTML_MODE_LEGACY)
+                tvServisKembaliRiwayat.visibility = View.GONE
             }
 
             cardRiwayatItem.setOnClickListener { onItemClick(currentItem) }
@@ -83,40 +109,61 @@ class RiwayatAdapter(
 
     override fun getItemCount(): Int = listAntrean.size
 
-    fun submitList(newList: List<Antrean>) {
+    // Mengupdate List Sekaligus Mengirimkan Status Mode
+    fun submitList(newList: List<Antrean>, isWaktunyaServis: Boolean = false) {
         listAntrean = newList
+        isWaktunyaServisMode = isWaktunyaServis
         notifyDataSetChanged()
     }
 
-    private fun getMonthYearKey(tanggalStr: String): String {
-        return try {
-            tanggalStr.substring(0, 7)
-        } catch (e: Exception) {
-            ""
+    // Helper Parser Tanggal Fleksibel
+    private fun parseAnyDate(dateStr: String): Date? {
+        if (dateStr.isEmpty()) return null
+        val trimmed = dateStr.trim()
+
+        val formatPattern = if (trimmed.length >= 10 && trimmed[4] == '-') {
+            "yyyy-MM-dd"
+        } else {
+            "dd-MM-yyyy"
         }
+
+        return try {
+            val sdf = SimpleDateFormat(formatPattern, Locale.getDefault())
+            sdf.isLenient = false // Wajib ada agar tidak bergeser ke tahun 0025
+            sdf.parse(trimmed)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun getMonthYearKey(tanggalStr: String): String {
+        val date = parseAnyDate(tanggalStr)
+        return if (date != null) SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(date) else ""
+    }
+
+    private fun getReminderMonthYearKey(reminderStr: String): String {
+        val date = parseAnyDate(reminderStr)
+        return if (date != null) SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(date) else "Lainnya"
     }
 
     private fun formatHeaderBulan(tanggalStr: String): String {
-        return try {
-            val sdfInput = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-            val date = sdfInput.parse(tanggalStr)
-            if (date != null) {
-                SimpleDateFormat("MMMM yyyy", Locale("id", "ID")).format(date)
-            } else tanggalStr
-        } catch (e: Exception) {
-            tanggalStr
-        }
+        val date = parseAnyDate(tanggalStr)
+        return if (date != null) {
+            SimpleDateFormat("MMMM yyyy", Locale("id", "ID")).format(date)
+        } else tanggalStr
+    }
+
+    private fun formatHeaderReminder(reminderStr: String): String {
+        val date = parseAnyDate(reminderStr)
+        return if (date != null) {
+            SimpleDateFormat("MMMM yyyy", Locale("id", "ID")).format(date)
+        } else "Jadwal Belum Ditentukan"
     }
 
     private fun formatTanggalLengkap(tanggalStr: String): String {
-        return try {
-            val sdfInput = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-            val date = sdfInput.parse(tanggalStr)
-            if (date != null) {
-                SimpleDateFormat("d MMMM yyyy", Locale("id", "ID")).format(date)
-            } else tanggalStr
-        } catch (e: Exception) {
-            tanggalStr
-        }
+        val date = parseAnyDate(tanggalStr)
+        return if (date != null) {
+            SimpleDateFormat("d MMMM yyyy", Locale("id", "ID")).format(date)
+        } else tanggalStr
     }
 }

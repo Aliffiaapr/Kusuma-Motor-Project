@@ -21,6 +21,7 @@
             android:layout_height="64dp"
             app:srcCompat="@drawable/ic_success_badge" />
 
+        <!-- Teks ini akan diubah secara dinamis dari Kotlin -->
         <TextView
             android:id="@+id/tvMessageSuccess"
             android:layout_width="wrap_content"
@@ -32,13 +33,39 @@
             android:textSize="15sp"
             android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btnOkSuccess"
-            android:layout_width="100dp"
-            android:layout_height="40dp"
+        <!-- Container 2 Tombol Horizontal -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:backgroundTint="#42D68C"
-            android:text="OK"
-            android:textColor="@android:color/white" />
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Tombol OK (Selalu Ada) -->
+            <Button
+                android:id="@+id/btnOkSuccess"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:backgroundTint="#42D68C"
+                android:text="OK"
+                android:textColor="@android:color/white"
+                android:textSize="13sp" />
+
+            <!-- Tombol Hubungi WA (Sembunyi secara default) -->
+            <Button
+                android:id="@+id/btnKirimWaSuccess"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1.3"
+                android:layout_marginStart="4dp"
+                android:backgroundTint="#25D366"
+                android:text="💬 Hubungi WA"
+                android:textColor="@android:color/white"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

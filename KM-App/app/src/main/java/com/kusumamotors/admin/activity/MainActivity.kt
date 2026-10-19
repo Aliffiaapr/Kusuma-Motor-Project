@@ -82,6 +82,11 @@ class MainActivity : AppCompatActivity() {
             ?: intent.getStringExtra("id")
 
         if (!idReservasi.isNullOrEmpty()) {
+            intent.removeExtra("EXTRA_ID_RESERVASI")
+            intent.removeExtra("idReservasi")
+            intent.removeExtra("id_reservasi")
+            intent.removeExtra("id")
+
             fetchAndShowDialogFromNotification(idReservasi)
         }
     }

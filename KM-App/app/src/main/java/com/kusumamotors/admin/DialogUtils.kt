@@ -1,27 +1,57 @@
 package com.kusumamotors.admin.utils
 
+import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.net.Uri
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.fragment.app.Fragment
-import com.kusumamotors.admin.databinding.DialogSuccessAddBinding
+import com.kusumamotors.admin.databinding.DialogSuccessBinding
 
-// Extension Function agar BISA DIPANGGIL DARI FRAGMENT MANAPUN!
-fun Fragment.showSuccessDialog(pesan: String) {
-    val successBinding = DialogSuccessAddBinding.inflate(layoutInflater)
-    val builder = AlertDialog.Builder(requireContext())
-    builder.setView(successBinding.root)
-    val successDialog = builder.create()
+fun Context.showSuccessDialog(
+    pesanDialog: String,
+    nomorWa: String? = null,
+    pesanWa: String? = null
+) {
+    // Menggunakan DialogSuccessBinding dari hasil rename dialog_success.xml
+    val binding = DialogSuccessBinding.inflate(LayoutInflater.from(this))
+    val dialog = AlertDialog.Builder(this)
+        .setView(binding.root)
+        .create()
 
-    successDialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-    successDialog.setCancelable(false)
+    dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
-    // Set pesan dinamis
-    successBinding.tvMessageSuccess.text = pesan
+    binding.tvMessageSuccess.text = pesanDialog
 
-    successBinding.btnOkSuccess.setOnClickListener {
-        successDialog.dismiss()
+    if (!nomorWa.isNullOrEmpty() && !pesanWa.isNullOrEmpty()) {
+        binding.btnKirimWaSuccess.visibility = View.VISIBLE
+
+        binding.btnKirimWaSuccess.setOnClickListener {
+            dialog.dismiss()
+
+            var formattedNumber = nomorWa.replace("[^0-9]".toRegex(), "")
+            if (formattedNumber.startsWith("0")) {
+                formattedNumber = "62" + formattedNumber.substring(1)
+            }
+
+            try {
+                val url = "https://api.whatsapp.com/send?phone=$formattedNumber&text=${Uri.encode(pesanWa)}"
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                startActivity(intent)
+            } catch (e: Exception) {
+                Toast.makeText(this, "Gagal membuka WhatsApp", Toast.LENGTH_SHORT).show()
+            }
+        }
+    } else {
+        binding.btnKirimWaSuccess.visibility = View.GONE
     }
 
-    successDialog.show()
+    binding.btnOkSuccess.setOnClickListener {
+        dialog.dismiss()
+    }
+
+    dialog.show()
 }

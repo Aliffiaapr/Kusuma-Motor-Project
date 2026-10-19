@@ -170,7 +170,7 @@ class SettingFragment : Fragment() {
         settingData["jamOperasional"] = generateSlotJamPer2Jam(jamBuka, jamTutup)
 
         dbRefSettings.updateChildren(settingData).addOnSuccessListener {
-            showSuccessDialog("Pengaturan jam\nberhasil disimpan !")
+            requireContext().showSuccessDialog("Pengaturan jam\nberhasil disimpan !")
         }
     }
 
@@ -346,7 +346,7 @@ class SettingFragment : Fragment() {
 
                     dbRefSettings.child("qrCode").setValue(qrData).addOnSuccessListener {
                         dialog.dismiss()
-                        showSuccessDialog("QR Code Berhasil\nDiperbarui !")
+                        requireContext().showSuccessDialog("QR Code Berhasil\nDiperbarui !")
                     }
                 }
                 .addOnFailureListener {
@@ -398,7 +398,7 @@ class SettingFragment : Fragment() {
                 user.updatePassword(passBaru)
                     .addOnSuccessListener {
                         dialog.dismiss()
-                        showSuccessDialog("Password Berhasil\nDiperbarui !")
+                        requireContext().showSuccessDialog("Password Berhasil\nDiperbarui !")
                     }
                     .addOnFailureListener { e ->
                         bindingDialog.tvErrorUbahPass.text = "Gagal memperbarui: ${e.message}"

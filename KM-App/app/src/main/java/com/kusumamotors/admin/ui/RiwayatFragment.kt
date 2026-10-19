@@ -57,11 +57,22 @@ class RiwayatFragment : Fragment() {
 
     // Helper: Konversi dd-MM-yyyy ke yyyy-MM-dd untuk keperluan Sorting & Pengecekan Tanggal
     private fun convertReminderToYyyyMmDd(reminderStr: String): String {
+        if (reminderStr.isEmpty()) return ""
+        val trimmed = reminderStr.trim()
+
+        val formatPattern = if (trimmed.length >= 10 && trimmed[4] == '-') {
+            "yyyy-MM-dd"
+        } else {
+            "dd-MM-yyyy"
+        }
+
         return try {
-            val sdfInput = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
-            val sdfOutput = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-            val date = sdfInput.parse(reminderStr)
-            if (date != null) sdfOutput.format(date) else ""
+            val sdfInput = SimpleDateFormat(formatPattern, Locale.getDefault())
+            sdfInput.isLenient = false
+            val date = sdfInput.parse(trimmed)
+            if (date != null) {
+                SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(date)
+            } else ""
         } catch (e: Exception) {
             ""
         }
@@ -245,7 +256,7 @@ class RiwayatFragment : Fragment() {
             }
         }
 
-        // 4. Sorting Data
+        /// 4. Sorting Data
         val sortedList = if (selectedStatusFilter == "WaktunyaServis") {
             filteredList.sortedBy { convertReminderToYyyyMmDd(it.tanggalReminder) }
         } else {
@@ -254,7 +265,11 @@ class RiwayatFragment : Fragment() {
             )
         }
 
-        adapterRiwayat.submitList(sortedList)
+        // Poin B: Kirim sortedList beserta status modenya ke adapter
+        adapterRiwayat.submitList(
+            sortedList,
+            isWaktunyaServis = (selectedStatusFilter == "WaktunyaServis")
+        )
     }
 
     private fun showDialogDetailRiwayat(item: Antrean) {

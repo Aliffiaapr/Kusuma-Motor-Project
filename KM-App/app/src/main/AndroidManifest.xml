@@ -23,11 +23,12 @@
         </activity>
         <activity
             android:name=".activity.MainActivity"
-            android:exported="false"/>
+            android:exported="false"
+            android:launchMode="singleTop"/>
         <!-- Service Penangan Notifikasi FCM -->
         <service
             android:name=".service.MyFirebaseMessagingService"
-            android:exported="false">
+            android:exported ="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
