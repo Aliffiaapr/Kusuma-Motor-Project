@@ -1,9 +1,12 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Base.Theme.KusumaMotorsAdmin" parent="Theme.Material3.Light.NoActionBar">
         <!-- Top Bar Hitam & Background -->
-        <item name="android:statusBarColor">@color/top_bar_black</item>
-        <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowBackground">@color/app_bg</item>
+
+        <!-- Mengubah warna dasar Status Bar HP menjadi warna Header -->
+        <item name="android:statusBarColor">#121212</item>
+        <!-- Memastikan ikon jam/baterai di HP berwarna putih (terang) -->
+        <item name="android:windowLightStatusBar">false</item>
 
         <!-- Warna Utama Aplikasi (Biru) -->
         <item name="colorPrimary">@color/primary_blue</item>

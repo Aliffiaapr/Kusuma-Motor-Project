@@ -52,7 +52,8 @@ class NotifikasiSchedulerWorker(
                         if (pendingCount > 0) {
                             tampilkanNotifikasiLokal(
                                 "⚠️ Evaluasi Antrean Hari Ini!",
-                                "Ada $pendingCount antrean hari ini yang belum selesai di-update. Klik untuk mengecek."
+                                "Ada $pendingCount antrean hari ini yang belum selesai di-update. Klik untuk mengecek.",
+                                tipeNotif
                             )
                         }
                     }
@@ -75,8 +76,9 @@ class NotifikasiSchedulerWorker(
 
                         if (reminderCount > 0) {
                             tampilkanNotifikasiLokal(
-                                "🔄 Pengingat Servis Rutin (H-3)!",
-                                "Ada $reminderCount pelanggan yang jadwal servis berkala 3 hari lagi. Klik untuk mengingatkan via WhatsApp."
+                                "⚠️ Pengingat Servis Rutin (H-3)!",
+                                "Ada $reminderCount pelanggan yang jadwal servis berkala 3 hari lagi. Klik untuk mengingatkan via WhatsApp.",
+                                tipeNotif
                             )
                         }
                     }
@@ -93,7 +95,8 @@ class NotifikasiSchedulerWorker(
                         if (besokCount > 0) {
                             tampilkanNotifikasiLokal(
                                 "📲 Konfirmasi Jadwal Besok (H-1)",
-                                "Ada $besokCount reservasi untuk esok hari. Ingatkan pelanggan via WhatsApp sekarang."
+                                "Ada $besokCount reservasi untuk esok hari. Ingatkan pelanggan via WhatsApp sekarang.",
+                                tipeNotif
                             )
                         }
                     }
@@ -106,12 +109,13 @@ class NotifikasiSchedulerWorker(
         return Result.success()
     }
 
-    private fun tampilkanNotifikasiLokal(title: String, message: String) {
+    private fun tampilkanNotifikasiLokal(title: String, message: String, action: String) {
         val channelId = "kusuma_admin_scheduler_channel"
         val notificationId = System.currentTimeMillis().toInt()
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra("EXTRA_ACTION", action)
         }
 
         val pendingIntent = PendingIntent.getActivity(

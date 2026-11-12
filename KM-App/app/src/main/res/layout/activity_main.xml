@@ -3,28 +3,29 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="#F4F7F9">
 
-    <!-- Id ini yang dipanggil: @+id/bottom_navigation -->
     <FrameLayout
         android:id="@+id/fragment_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginBottom="56dp" />
+        android:layout_marginBottom="64dp" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"
+        style="@style/Widget.MaterialComponents.BottomNavigationView"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="80dp"
         android:layout_gravity="bottom"
-        android:layout_marginBottom="12dp"
-        android:layout_marginHorizontal="16dp"
-        android:elevation="8dp"
-        app:itemIconSize="26dp"
+        android:background="@drawable/bg_bottom_nav"
+        android:elevation="12dp"
+        app:itemIconSize="24dp"
+        app:itemIconTint="@color/bottom_nav_item"
         app:itemPaddingBottom="4dp"
-        app:itemPaddingTop="8dp"
+        app:itemPaddingTop="6dp"
+        app:itemTextColor="@color/bottom_nav_item"
         app:labelVisibilityMode="labeled"
-        android:background="?android:attr/windowBackground"
         app:menu="@menu/bottom_nav_menu" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

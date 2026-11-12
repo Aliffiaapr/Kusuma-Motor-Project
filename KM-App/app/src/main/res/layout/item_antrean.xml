@@ -4,18 +4,20 @@
     android:id="@+id/cardAntrean"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
+    android:layout_marginBottom="12dp"
     android:clickable="true"
     android:focusable="true"
     app:cardBackgroundColor="#FFFFFF"
-    app:cardCornerRadius="12dp"
+    app:cardCornerRadius="14dp"
     app:cardElevation="1dp"
-    app:strokeWidth="0dp">
+    app:strokeColor="#E2E8F0"
+    app:strokeWidth="1dp">
 
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="14dp">
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="14dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -25,81 +27,74 @@
             android:layout_toStartOf="@id/btnStatusBadge"
             android:orientation="vertical">
 
-            <!-- Plat & Nama -->
-            <TextView
-                android:id="@+id/tvPlatDanNama"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="H 4444 GJ - Aliffia Anggun PR"
-                android:textColor="#000000"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <!-- Waktu & Layanan -->
+                <TextView
+                    android:id="@+id/tvPlatDanNama"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="B 2847 SJK - Andi Pratama"
+                    android:textColor="#0F172A"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/tvWaktuDanLayanan"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="05:24 WIB | On-Site"
-                android:textColor="#666666"
-                android:textSize="12sp" />
+                android:layout_marginTop="4dp"
+                android:text="09:00 WIB | On-Site"
+                android:textColor="#64748B"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
-            <!-- Keluhan Pelanggan (Selalu Tampil di Dashboard) -->
             <TextView
                 android:id="@+id/tvKeluhan"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:maxLines="3"
-                android:text="Keluhan: -"
-                android:textColor="#444444"
-                android:textSize="12sp" />
+                android:visibility="gone" />
 
-            <!-- Catatan Admin (Tampil Jika Status Selesai) -->
             <TextView
                 android:id="@+id/tvCatatanAdmin"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="3"
-                android:text="Catatan Admin: -"
-                android:textColor="#0284C7"
-                android:textSize="11sp"
-                android:textStyle="italic"
                 android:visibility="gone" />
         </LinearLayout>
 
-        <!-- Dropdown Badge Status -->
         <LinearLayout
             android:id="@+id/btnStatusBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
-            android:background="@drawable/bg_badge_rounded"
+            android:background="@drawable/bg_pill_gray"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:orientation="horizontal"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="6dp">
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="8dp">
 
             <TextView
                 android:id="@+id/tvStatusBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Diproses"
-                android:textColor="@android:color/white"
+                android:text="Selesai"
+                android:textColor="#00C8FF"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
             <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:layout_marginStart="4dp"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginStart="6dp"
                 android:src="@android:drawable/arrow_down_float"
-                app:tint="@android:color/white" />
+                app:tint="#00C8FF" />
         </LinearLayout>
 
     </RelativeLayout>

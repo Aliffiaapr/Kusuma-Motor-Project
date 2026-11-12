@@ -20,6 +20,7 @@ import com.kusumamotors.admin.adapter.RiwayatAdapter
 import com.kusumamotors.admin.databinding.DialogDetailAntreanBinding
 import com.kusumamotors.admin.databinding.FragmentRiwayatBinding
 import com.kusumamotors.admin.model.Antrean
+import com.kusumamotors.admin.R
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -159,13 +160,13 @@ class RiwayatFragment : Fragment() {
 
     // Highlighting Visual Kartu Aktif
     private fun updateStatCardVisuals() {
-        val activeBg = Color.parseColor("#E0F2FE")  // Biru muda soft (aktif)
-        val defaultBg = Color.parseColor("#FFFFFF") // Putih bersih (default)
+        val activeBg = R.drawable.bg_card_active
+        val defaultBg = R.drawable.bg_dropdown_dark
 
-        binding.cardStatAll.setCardBackgroundColor(if (selectedStatusFilter == "All") activeBg else defaultBg)
-        binding.cardStatWaktunyaServis.setCardBackgroundColor(if (selectedStatusFilter == "WaktunyaServis") activeBg else defaultBg)
-        binding.cardStatSelesai.setCardBackgroundColor(if (selectedStatusFilter == "Selesai") activeBg else defaultBg)
-        binding.cardStatDitunda.setCardBackgroundColor(if (selectedStatusFilter == "Ditunda") activeBg else defaultBg)
+        binding.cardStatAll.setBackgroundResource(if (selectedStatusFilter == "All") activeBg else defaultBg)
+        binding.cardStatWaktunyaServis.setBackgroundResource(if (selectedStatusFilter == "WaktunyaServis") activeBg else defaultBg)
+        binding.cardStatSelesai.setBackgroundResource(if (selectedStatusFilter == "Selesai") activeBg else defaultBg)
+        binding.cardStatDitunda.setBackgroundResource(if (selectedStatusFilter == "Ditunda") activeBg else defaultBg)
     }
 
     private fun fetchRiwayatFromFirebase() {

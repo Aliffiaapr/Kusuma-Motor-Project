@@ -83,6 +83,15 @@ class DashboardFragment : Fragment() {
         return jamStr.replace(Regex("[\\.\\:\\#\\$\\[\\]\\s]"), "_")
     }
 
+    // HELPER: Sanitasi key plat nomor agar aman dijadikan node Firebase
+    private fun sanitizePlatKey(platStr: String): String {
+        if (platStr.isEmpty() || platStr == "-") return ""
+        return platStr.trim()
+            .uppercase(Locale.getDefault())
+            .replace(Regex("[^A-Z0-9\\s]"), "")
+            .replace(Regex("\\s+"), "_")
+    }
+
     // 1. Tanggal Hari Ini (Format Indonesia)
     private fun setupCurrentDate() {
         val calendar = Calendar.getInstance().time
@@ -205,13 +214,15 @@ class DashboardFragment : Fragment() {
                             }
 
                             val jam = item.jamServis.ifEmpty { item.waktuServis }
-                            if (jam.isNotEmpty()) {
-                                val jamKey = sanitizeJamKey(jam)
-                                if (item.status.equals("Ditunda", ignoreCase = true) || item.status.equals("Batal", ignoreCase = true)) {
-                                    syncUpdates["slot_terisi/$todayDate/$jamKey"] = null
-                                } else {
-                                    syncUpdates["slot_terisi/$todayDate/$jamKey"] = true
-                                }
+                            val jamKey = sanitizeJamKey(jam)
+                            val platKey = sanitizePlatKey(item.platNomor)
+
+                            if (item.status.equals("Ditunda", ignoreCase = true) || item.status.equals("Batal", ignoreCase = true)) {
+                                if (jam.isNotEmpty()) syncUpdates["slot_terisi/$todayDate/$jamKey"] = null
+                                if (platKey.isNotEmpty()) syncUpdates["plat_terisi/$todayDate/$platKey"] = null
+                            } else {
+                                if (jam.isNotEmpty()) syncUpdates["slot_terisi/$todayDate/$jamKey"] = true
+                                if (platKey.isNotEmpty()) syncUpdates["plat_terisi/$todayDate/$platKey"] = true
                             }
 
                             listHariIni.add(item)
@@ -247,13 +258,23 @@ class DashboardFragment : Fragment() {
 
         val tgl = antrean.tanggalReservasi
         val jam = antrean.jamServis.ifEmpty { antrean.waktuServis }
+        val platKey = sanitizePlatKey(antrean.platNomor)
 
-        if (tgl.isNotEmpty() && jam.isNotEmpty()) {
-            val jamKey = sanitizeJamKey(jam)
-            if (statusBaru.equals("Ditunda", ignoreCase = true) || statusBaru.equals("Batal", ignoreCase = true)) {
-                updateMap["slot_terisi/$tgl/$jamKey"] = null
-            } else {
-                updateMap["slot_terisi/$tgl/$jamKey"] = true
+        if (tgl.isNotEmpty()) {
+            if (jam.isNotEmpty()) {
+                val jamKey = sanitizeJamKey(jam)
+                if (statusBaru.equals("Ditunda", ignoreCase = true) || statusBaru.equals("Batal", ignoreCase = true)) {
+                    updateMap["slot_terisi/$tgl/$jamKey"] = null
+                } else {
+                    updateMap["slot_terisi/$tgl/$jamKey"] = true
+                }
+            }
+            if (platKey.isNotEmpty()) {
+                if (statusBaru.equals("Ditunda", ignoreCase = true) || statusBaru.equals("Batal", ignoreCase = true)) {
+                    updateMap["plat_terisi/$tgl/$platKey"] = null
+                } else {
+                    updateMap["plat_terisi/$tgl/$platKey"] = true
+                }
             }
         }
 
@@ -612,9 +633,14 @@ class DashboardFragment : Fragment() {
             dataAntrean["waktuDibuat"] = currentTime
 
             val jamKey = sanitizeJamKey(selectedTimeFormatted)
+            val platKey = sanitizePlatKey(plat)
+
             val updates = HashMap<String, Any?>()
             updates["reservasi/$newKey"] = dataAntrean
             updates["slot_terisi/$selectedDateFormatted/$jamKey"] = true
+            if (platKey.isNotEmpty()) {
+                updates["plat_terisi/$selectedDateFormatted/$platKey"] = true
+            }
 
             rootRef.updateChildren(updates).addOnSuccessListener {
                 dialog.dismiss()
@@ -683,9 +709,16 @@ class DashboardFragment : Fragment() {
 
         val tgl = antrean.tanggalReservasi
         val jam = antrean.jamServis.ifEmpty { antrean.waktuServis }
-        if (tgl.isNotEmpty() && jam.isNotEmpty()) {
-            val jamKey = sanitizeJamKey(jam)
-            updateMap["slot_terisi/$tgl/$jamKey"] = null
+        val platKey = sanitizePlatKey(antrean.platNomor)
+
+        if (tgl.isNotEmpty()) {
+            if (jam.isNotEmpty()) {
+                val jamKey = sanitizeJamKey(jam)
+                updateMap["slot_terisi/$tgl/$jamKey"] = null
+            }
+            if (platKey.isNotEmpty()) {
+                updateMap["plat_terisi/$tgl/$platKey"] = null
+            }
         }
 
         rootRef.updateChildren(updateMap)

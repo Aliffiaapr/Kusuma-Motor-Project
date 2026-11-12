@@ -1,284 +1,341 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_card_white">
+    android:layout_margin="16dp"
+    app:cardBackgroundColor="#FFFFFF"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="10dp"
+    app:strokeWidth="0dp">
 
-    <RelativeLayout
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="20dp">
-
-        <!-- Tombol Close (X) -->
-        <ImageView
-            android:id="@+id/btnCloseDetail"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_alignParentEnd="true"
-            android:background="#E0E0E0"
-            android:padding="4dp"
-            android:src="@android:drawable/ic_menu_close_clear_cancel"
-            app:tint="#000000" />
-
-        <!-- Plat Nomor -->
-        <TextView
-            android:id="@+id/tvDetailPlat"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_centerHorizontal="true"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp"
-            android:text="H 4444 GJ"
-            android:textColor="#000000"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@id/tvDetailPlat"
             android:orientation="vertical">
 
-            <!-- Detail Grid -->
-            <TableLayout
+            <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:stretchColumns="1">
-
-                <TableRow android:layout_marginBottom="6dp">
-                    <TextView
-                        android:text="Pemilik :"
-                        android:textColor="#555555"
-                        android:textSize="13sp" />
-                    <TextView
-                        android:id="@+id/tvDetailNama"
-                        android:layout_marginStart="12dp"
-                        android:text="Aliffia Anggun PR"
-                        android:textColor="#000000"
-                        android:textStyle="bold" />
-                </TableRow>
-
-                <TableRow android:layout_marginBottom="6dp">
-                    <TextView
-                        android:text="Unit :"
-                        android:textColor="#555555"
-                        android:textSize="13sp" />
-                    <TextView
-                        android:id="@+id/tvDetailUnit"
-                        android:layout_marginStart="12dp"
-                        android:text="Honda Civic Turbo"
-                        android:textColor="#000000"
-                        android:textStyle="bold" />
-                </TableRow>
-
-                <TableRow android:layout_marginBottom="6dp">
-                    <TextView
-                        android:text="Nomor :"
-                        android:textColor="#555555"
-                        android:textSize="13sp" />
-                    <TextView
-                        android:id="@+id/tvDetailWa"
-                        android:layout_marginStart="12dp"
-                        android:text="082 324 609 083"
-                        android:textColor="#000000"
-                        android:textStyle="bold" />
-                </TableRow>
-
-                <TableRow android:layout_marginBottom="8dp">
-                    <TextView
-                        android:text="Tgl / Jam :"
-                        android:textColor="#555555"
-                        android:textSize="13sp" />
-                    <TextView
-                        android:id="@+id/tvDetailTglJam"
-                        android:layout_marginStart="12dp"
-                        android:text="Senin, 12 Januari 2026 | 05:24"
-                        android:textColor="#000000"
-                        android:textStyle="bold" />
-                </TableRow>
-
-                <!-- Row Alamat (Home Service) -->
-                <TableRow
-                    android:id="@+id/rowAlamat"
-                    android:layout_marginBottom="8dp"
-                    android:visibility="gone">
-                    <TextView
-                        android:text="Alamat :"
-                        android:textColor="#555555"
-                        android:textSize="13sp" />
-                    <TextView
-                        android:id="@+id/tvDetailAlamat"
-                        android:layout_marginStart="12dp"
-                        android:text="Jl. Dliko Indah No. 1, Blotongan"
-                        android:textColor="#000000"
-                        android:textStyle="bold" />
-                </TableRow>
-
-                <!-- Row Estimasi Servis Kembali -->
-                <TableRow
-                    android:id="@+id/rowReminder"
-                    android:layout_marginBottom="8dp"
-                    android:visibility="gone">
-                    <TextView
-                        android:text="Servis Kembali :"
-                        android:textColor="#0284C7"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tvDetailTglReminder"
-                        android:layout_marginStart="12dp"
-                        android:text="17 Oktober 2026"
-                        android:textColor="#0284C7"
-                        android:textStyle="bold" />
-                </TableRow>
-            </TableLayout>
-
-            <!-- Keluhan Box (Input dari Cust) -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Keluhan Pelanggan"
-                android:textColor="#555555"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvDetailKeluhan"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="12dp"
-                android:background="#E1F5FE"
-                android:padding="10dp"
-                android:text="Ganti Oli"
-                android:textColor="#000000"
-                android:textSize="13sp" />
-
-            <!-- Catatan Admin (Dapat diisi / diubah oleh Admin) -->
-            <LinearLayout
-                android:id="@+id/layoutCatatanAdmin"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:orientation="vertical">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"
-                        android:text="Catatan Bengkel (Admin)"
-                        android:textColor="#000000"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/btnSimpanCatatanAdmin"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:padding="4dp"
-                        android:text="💾 Simpan"
-                        android:textColor="#0284C7"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </RelativeLayout>
-
-                <EditText
-                    android:id="@+id/etDetailCatatanAdmin"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="#FFF9C4"
-                    android:gravity="top"
-                    android:hint="Belum ada catatan. Ketik di sini untuk menyimpan..."
-                    android:inputType="textMultiLine"
-                    android:minLines="2"
-                    android:padding="10dp"
-                    android:textColor="#000000"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <!-- Jenis Servis -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Jenis Servis :"
-                    android:textColor="#555555"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:id="@+id/tvDetailLayanan"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="On-Site"
-                    android:textColor="#000000"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- CONTAINER TOMBOL AKSI -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btnHubungiWa"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:backgroundTint="#81D4FA"
-                    android:text="Hubungi 💬"
-                    android:textColor="#000000"
-                    android:textStyle="bold"
-                    app:cornerRadius="10dp" />
-
-                <Button
-                    android:id="@+id/btnBukaMaps"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:backgroundTint="#90CAF9"
-                    android:text="Buka di 📍"
-                    android:textColor="#000000"
-                    android:textStyle="bold"
-                    android:visibility="gone"
-                    app:cornerRadius="10dp" />
-            </LinearLayout>
-
-            <!-- MAP PREVIEW -->
-            <FrameLayout
-                android:id="@+id/layoutMapPreview"
-                android:layout_width="match_parent"
-                android:layout_height="180dp"
-                android:layout_marginTop="16dp"
-                android:visibility="gone">
+                android:background="#121212"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="20dp"
+                android:paddingBottom="24dp">
 
                 <ImageView
-                    android:id="@+id/imgStaticMap"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:src="@android:drawable/ic_dialog_map" />
-            </FrameLayout>
+                    android:id="@+id/btnCloseDetail"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_alignParentEnd="true"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="4dp"
+                    android:src="@android:drawable/ic_menu_close_clear_cancel"
+                    app:tint="#9E9E9E" />
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerHorizontal="true"
+                    android:letterSpacing="0.15"
+                    android:text="DETAIL SERVIS"
+                    android:textColor="#757575"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvDetailPlat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerHorizontal="true"
+                    android:layout_marginTop="20dp"
+                    android:letterSpacing="0.05"
+                    android:text="H 4444 GJ"
+                    android:textColor="#FFFFFF"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+            </RelativeLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TableLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    android:stretchColumns="1">
+
+                    <TableRow android:layout_marginBottom="10dp">
+                        <TextView
+                            android:text="Pemilik"
+                            android:textColor="#64748B"
+                            android:textSize="13sp" />
+                        <TextView
+                            android:id="@+id/tvDetailNama"
+                            android:layout_marginStart="16dp"
+                            android:text="Aliffia Anggun PR"
+                            android:textColor="#0F172A"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow android:layout_marginBottom="10dp">
+                        <TextView
+                            android:text="Unit"
+                            android:textColor="#64748B"
+                            android:textSize="13sp" />
+                        <TextView
+                            android:id="@+id/tvDetailUnit"
+                            android:layout_marginStart="16dp"
+                            android:text="Honda Civic Turbo"
+                            android:textColor="#0F172A"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow android:layout_marginBottom="10dp">
+                        <TextView
+                            android:text="Nomor"
+                            android:textColor="#64748B"
+                            android:textSize="13sp" />
+                        <TextView
+                            android:id="@+id/tvDetailWa"
+                            android:layout_marginStart="16dp"
+                            android:text="082 324 609 083"
+                            android:textColor="#0F172A"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow android:layout_marginBottom="10dp">
+                        <TextView
+                            android:text="Tgl / Jam"
+                            android:textColor="#64748B"
+                            android:textSize="13sp" />
+                        <TextView
+                            android:id="@+id/tvDetailTglJam"
+                            android:layout_marginStart="16dp"
+                            android:text="Senin, 12 Jan 2026 | 05:24"
+                            android:textColor="#0F172A"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow android:layout_marginBottom="10dp">
+                        <TextView
+                            android:text="Jenis Servis"
+                            android:textColor="#64748B"
+                            android:textSize="13sp" />
+                        <TextView
+                            android:id="@+id/tvDetailLayanan"
+                            android:layout_marginStart="16dp"
+                            android:text="On-Site"
+                            android:textColor="#0F172A"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow
+                        android:id="@+id/rowAlamat"
+                        android:layout_marginBottom="10dp"
+                        android:visibility="gone">
+                        <TextView
+                            android:text="Alamat"
+                            android:textColor="#64748B"
+                            android:textSize="13sp" />
+                        <TextView
+                            android:id="@+id/tvDetailAlamat"
+                            android:layout_marginStart="16dp"
+                            android:text="Jl. Dliko Indah No. 1, Blotongan"
+                            android:textColor="#0F172A"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </TableRow>
+
+                    <TableRow
+                        android:id="@+id/rowReminder"
+                        android:layout_marginBottom="10dp"
+                        android:visibility="gone">
+                        <TextView
+                            android:text="Servis Kembali"
+                            android:textColor="#0284C7"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:id="@+id/tvDetailTglReminder"
+                            android:layout_marginStart="16dp"
+                            android:text="17 Oktober 2026"
+                            android:textColor="#0284C7"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </TableRow>
+                </TableLayout>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    app:cardBackgroundColor="#F0F9FF"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="#BAE6FD"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Keluhan Pelanggan"
+                            android:textColor="#0284C7"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvDetailKeluhan"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Ganti Oli"
+                            android:textColor="#1E293B"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/layoutCatatanAdmin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
+                    app:cardBackgroundColor="#F8FAFC"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="#E2E8F0"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <RelativeLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="6dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_alignParentStart="true"
+                                android:layout_centerVertical="true"
+                                android:text="Catatan Bengkel (Admin)"
+                                android:textColor="#475569"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/btnSimpanCatatanAdmin"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_alignParentEnd="true"
+                                android:background="?attr/selectableItemBackground"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:padding="4dp"
+                                android:text="Simpan"
+                                android:textColor="#00C8FF"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </RelativeLayout>
+
+                        <EditText
+                            android:id="@+id/etDetailCatatanAdmin"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@null"
+                            android:gravity="top"
+                            android:hint="Belum ada catatan. Ketik di sini untuk menyimpan..."
+                            android:inputType="textMultiLine"
+                            android:minLines="2"
+                            android:textColor="#0F172A"
+                            android:textColorHint="#94A3B8"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnHubungiWa"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="#00C8FF"
+                        android:text="Hubungi"
+                        android:textColor="#000000"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="24dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnBukaMaps"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:text="Buka Maps"
+                        android:textColor="#00C8FF"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        app:cornerRadius="24dp"
+                        app:strokeColor="#00C8FF"
+                        app:strokeWidth="1.5dp" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:id="@+id/layoutMapPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="180dp"
+                    android:layout_marginTop="16dp"
+                    android:visibility="gone">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp">
+
+                        <ImageView
+                            android:id="@+id/imgStaticMap"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@android:drawable/ic_dialog_map" />
+                    </com.google.android.material.card.MaterialCardView>
+                </FrameLayout>
+
+            </LinearLayout>
         </LinearLayout>
-    </RelativeLayout>
-</ScrollView>
+    </ScrollView>
+</com.google.android.material.card.MaterialCardView>

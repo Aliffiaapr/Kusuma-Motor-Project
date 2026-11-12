@@ -60,6 +60,14 @@ class ListSoonFragment : Fragment() {
         return jamStr.replace(Regex("[\\.\\:\\#\\$\\[\\]\\s]"), "_")
     }
 
+    private fun sanitizePlatKey(platStr: String): String {
+        if (platStr.isEmpty() || platStr == "-") return ""
+        return platStr.trim()
+            .uppercase(Locale.getDefault())
+            .replace(Regex("[^A-Z0-9\\s]"), "")
+            .replace(Regex("\\s+"), "_")
+    }
+
     private fun setupRecyclerViewSoon() {
         adapterSoon = ListSoonAdapter(
             context = requireContext(),
@@ -154,17 +162,18 @@ class ListSoonFragment : Fragment() {
                         if (item.tanggalReservasi > strHariIni) {
                             masterListSoon.add(item)
 
+                            val tgl = item.tanggalReservasi
                             val jam = item.jamServis.ifEmpty { item.waktuServis }
-                            if (jam.isNotEmpty()) {
-                                val jamKey = sanitizeJamKey(jam)
-                                val tgl = item.tanggalReservasi
+                            val jamKey = if (jam.isNotEmpty()) sanitizeJamKey(jam) else ""
+                            val platKey = sanitizePlatKey(item.platNomor)
 
-                                if (item.status.equals("Ditunda", ignoreCase = true) ||
-                                    item.status.equals("Batal", ignoreCase = true)) {
-                                    syncUpdates["slot_terisi/$tgl/$jamKey"] = null
-                                } else {
-                                    syncUpdates["slot_terisi/$tgl/$jamKey"] = true
-                                }
+                            if (item.status.equals("Ditunda", ignoreCase = true) ||
+                                item.status.equals("Batal", ignoreCase = true)) {
+                                if (jamKey.isNotEmpty()) syncUpdates["slot_terisi/$tgl/$jamKey"] = null
+                                if (platKey.isNotEmpty()) syncUpdates["plat_terisi/$tgl/$platKey"] = null
+                            } else {
+                                if (jamKey.isNotEmpty()) syncUpdates["slot_terisi/$tgl/$jamKey"] = true
+                                if (platKey.isNotEmpty()) syncUpdates["plat_terisi/$tgl/$platKey"] = true
                             }
                         }
                     }
@@ -247,6 +256,16 @@ class ListSoonFragment : Fragment() {
         val sortedList = finalList.sortedWith(
             compareBy<Antrean> { it.tanggalReservasi }.thenBy { it.displayJam }
         )
+
+        // --- LOGIKA MENAMPILKAN / MENYEMBUNYIKAN EMPTY STATE ---
+        if (sortedList.isEmpty()) {
+            binding.rvListSoon.visibility = View.GONE
+            binding.layoutEmptyState.visibility = View.VISIBLE
+        } else {
+            binding.rvListSoon.visibility = View.VISIBLE
+            binding.layoutEmptyState.visibility = View.GONE
+        }
+
         adapterSoon.submitList(sortedList)
     }
 
@@ -261,13 +280,23 @@ class ListSoonFragment : Fragment() {
 
         val tgl = antrean.tanggalReservasi
         val jam = antrean.jamServis.ifEmpty { antrean.waktuServis }
+        val platKey = sanitizePlatKey(antrean.platNomor)
 
-        if (tgl.isNotEmpty() && jam.isNotEmpty()) {
-            val jamKey = sanitizeJamKey(jam)
-            if (statusBaru.equals("Ditunda", ignoreCase = true) || statusBaru.equals("Batal", ignoreCase = true)) {
-                updateMap["slot_terisi/$tgl/$jamKey"] = null
-            } else {
-                updateMap["slot_terisi/$tgl/$jamKey"] = true
+        if (tgl.isNotEmpty()) {
+            if (jam.isNotEmpty()) {
+                val jamKey = sanitizeJamKey(jam)
+                if (statusBaru.equals("Ditunda", ignoreCase = true) || statusBaru.equals("Batal", ignoreCase = true)) {
+                    updateMap["slot_terisi/$tgl/$jamKey"] = null
+                } else {
+                    updateMap["slot_terisi/$tgl/$jamKey"] = true
+                }
+            }
+            if (platKey.isNotEmpty()) {
+                if (statusBaru.equals("Ditunda", ignoreCase = true) || statusBaru.equals("Batal", ignoreCase = true)) {
+                    updateMap["plat_terisi/$tgl/$platKey"] = null
+                } else {
+                    updateMap["plat_terisi/$tgl/$platKey"] = true
+                }
             }
         }
 
@@ -425,9 +454,16 @@ class ListSoonFragment : Fragment() {
 
         val tgl = antrean.tanggalReservasi
         val jam = antrean.jamServis.ifEmpty { antrean.waktuServis }
-        if (tgl.isNotEmpty() && jam.isNotEmpty()) {
-            val jamKey = sanitizeJamKey(jam)
-            updateMap["slot_terisi/$tgl/$jamKey"] = null
+        val platKey = sanitizePlatKey(antrean.platNomor)
+
+        if (tgl.isNotEmpty()) {
+            if (jam.isNotEmpty()) {
+                val jamKey = sanitizeJamKey(jam)
+                updateMap["slot_terisi/$tgl/$jamKey"] = null
+            }
+            if (platKey.isNotEmpty()) {
+                updateMap["plat_terisi/$tgl/$platKey"] = null
+            }
         }
 
         rootRef.updateChildren(updateMap)

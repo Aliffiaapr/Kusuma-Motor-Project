@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -12,33 +13,37 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.KusumaMotorsAdmin">
+
         <activity
-            android:name=".activity.LoginActivity"
-            android:exported="true" >
+            android:name=".activity.SplashActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".activity.LoginActivity"
+            android:exported="false" />
+
         <activity
             android:name=".activity.MainActivity"
             android:exported="false"
-            android:launchMode="singleTop"/>
-        <!-- Service Penangan Notifikasi FCM -->
+            android:launchMode="singleTop" />
+
+
         <service
             android:name=".service.MyFirebaseMessagingService"
-            android:exported ="false">
+            android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
 
-        <!-- Channel Notifikasi Default -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="kusuma_admin_channel" />
 
     </application>
-
 </manifest>

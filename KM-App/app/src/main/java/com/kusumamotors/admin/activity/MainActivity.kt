@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
@@ -36,6 +35,8 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        window.statusBarColor = android.graphics.Color.parseColor("#121212")
+
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
 
         if (savedInstanceState == null) {
@@ -51,15 +52,19 @@ class MainActivity : AppCompatActivity() {
             }
             true
         }
+
         izinNotifikasi()
         tokenFcm()
         pasangJadwalNotifikasiLokal()
+
+        // Panggil penanganan intent saat Activity baru saja di-create (klik dari notif HP mati/background)
         handleNotificationIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        // Panggil penanganan intent saat Activity sudah jalan lalu diklik lagi (foreground)
         handleNotificationIntent(intent)
     }
 
@@ -75,19 +80,41 @@ class MainActivity : AppCompatActivity() {
     private fun handleNotificationIntent(intent: Intent?) {
         if (intent == null) return
 
-        // Cek semua variasi key dari System Tray maupun Service kustom
+        // Cek Action untuk mengetahui jenis notifikasinya
+        val action = intent.getStringExtra("EXTRA_ACTION") ?: intent.getStringExtra("action") ?: ""
+
         val idReservasi = intent.getStringExtra("EXTRA_ID_RESERVASI")
             ?: intent.getStringExtra("idReservasi")
             ?: intent.getStringExtra("id_reservasi")
             ?: intent.getStringExtra("id")
+            ?: ""
 
-        if (!idReservasi.isNullOrEmpty()) {
-            intent.removeExtra("EXTRA_ID_RESERVASI")
-            intent.removeExtra("idReservasi")
-            intent.removeExtra("id_reservasi")
-            intent.removeExtra("id")
+        intent.removeExtra("EXTRA_ID_RESERVASI")
+        intent.removeExtra("idReservasi")
+        intent.removeExtra("id_reservasi")
+        intent.removeExtra("id")
+        intent.removeExtra("EXTRA_ACTION")
 
-            fetchAndShowDialogFromNotification(idReservasi)
+        val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
+
+        if (idReservasi.isEmpty() && action.isNotEmpty()) {
+            when {
+                action.contains("RUTIN") || action.contains("EVALUASI") -> {
+                    bottomNav.selectedItemId = R.id.nav_riwayat
+                }
+                action.contains("H1_1600") || action.contains("KONFIRMASI") -> {
+                    bottomNav.selectedItemId = R.id.nav_soon
+                }
+                else -> {
+                    bottomNav.selectedItemId = R.id.nav_home
+                }
+            }
+            return // Hentikan eksekusi di sini, karena tidak ada ID untuk Pop-up Dialog
+        }
+
+        // SKENARIO 2: Notifikasi FCM dari Vercel (Reservasi Baru) -> Punya ID Reservasi
+        if (idReservasi.isNotEmpty()) {
+            fetchAndShowDialogFromNotification(idReservasi, action)
         }
     }
 
@@ -115,7 +142,8 @@ class MainActivity : AppCompatActivity() {
             }
     }
 
-    private fun fetchAndShowDialogFromNotification(idReservasi: String) {
+    // MODIFIKASI: Routing tab berdasarkan aksi / tanggal
+    private fun fetchAndShowDialogFromNotification(idReservasi: String, actionType: String) {
         val dbRef = com.google.firebase.database.FirebaseDatabase.getInstance()
             .getReference("reservasi").child(idReservasi)
 
@@ -128,14 +156,22 @@ class MainActivity : AppCompatActivity() {
 
                         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                         val tglHariIni = sdf.format(Date())
-
                         val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
 
-                        if (item.tanggalReservasi == tglHariIni) {
+                        // 1. Jika itu adalah Reminder H-3 Rutin / Evaluasi -> Arahkan ke RIWAYAT
+                        if (actionType.contains("RUTIN") || actionType.contains("EVALUASI") || item.status == "Selesai") {
+                            bottomNav.selectedItemId = R.id.nav_riwayat
+                        }
+                        // 2. Jika Reservasi untuk Hari Ini -> Arahkan ke DASHBOARD
+                        else if (item.tanggalReservasi == tglHariIni) {
                             bottomNav.selectedItemId = R.id.nav_home
-                        } else {
+                        }
+                        // 3. Jika Reservasi untuk Mendatang -> Arahkan ke LIST SOON
+                        else {
                             bottomNav.selectedItemId = R.id.nav_soon
                         }
+
+                        // Munculkan dialog Pop-Up detail pelanggan
                         showDialogDetailNotifikasi(item)
                     }
                 }
@@ -262,6 +298,7 @@ class MainActivity : AppCompatActivity() {
             dueDate.add(Calendar.HOUR_OF_DAY, 24)
         }
 
+        // PERBAIKAN TYPO: Menambahkan tanda kurang (-) di timeDiff
         val timeDiff = dueDate.timeInMillis - currentDate.timeInMillis
         val inputData = Data.Builder().putString("TIPE_NOTIFIKASI", tag).build()
 

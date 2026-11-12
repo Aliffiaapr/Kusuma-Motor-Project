@@ -79,8 +79,12 @@ class LoginActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         if (FirebaseAuth.getInstance().currentUser != null) {
-            val intent = Intent(this, MainActivity::class.java)
-            startActivity(intent)
+            val intentMain = Intent(this, MainActivity::class.java)
+
+            if (intent.extras != null) {
+                intentMain.putExtras(intent.extras!!)
+            }
+            startActivity(intentMain)
             finish()
         }
     }

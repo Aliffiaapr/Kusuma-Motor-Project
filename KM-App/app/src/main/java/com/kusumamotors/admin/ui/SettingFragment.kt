@@ -86,18 +86,29 @@ class SettingFragment : Fragment() {
         val prefs = requireActivity().getSharedPreferences("app_settings", Context.MODE_PRIVATE)
         val currentScale = prefs.getFloat("font_scale", 1.0f)
 
-        when (currentScale) {
-            0.85f -> binding.chipFontKecil.isChecked = true
-            1.15f -> binding.chipFontBesar.isChecked = true
-            else -> binding.chipFontNormal.isChecked = true
+        fun updateButtonColors(selectedScale: Float) {
+            binding.btnFontKecil.setBackgroundResource(R.drawable.bg_input_cyan)
+            binding.btnFontNormal.setBackgroundResource(R.drawable.bg_input_cyan)
+            binding.btnFontBesar.setBackgroundResource(R.drawable.bg_input_cyan)
+
+            val activeBg = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = 24f // Menyesuaikan kelengkungan tombol
+                setColor(android.graphics.Color.parseColor("#00C8FF"))
+            }
+
+            when (selectedScale) {
+                0.85f -> binding.btnFontKecil.background = activeBg
+                1.15f -> binding.btnFontBesar.background = activeBg
+                else -> binding.btnFontNormal.background = activeBg
+            }
         }
+        updateButtonColors(currentScale)
 
-        binding.chipGroupFontSize.setOnCheckedStateChangeListener { _, checkedIds ->
-            if (checkedIds.isEmpty()) return@setOnCheckedStateChangeListener
-
-            val selectedScale = when (checkedIds[0]) {
-                R.id.chipFontKecil -> 0.85f
-                R.id.chipFontBesar -> 1.15f
+        val clickListener = android.view.View.OnClickListener { view ->
+            val selectedScale = when (view.id) {
+                R.id.btnFontKecil -> 0.85f
+                R.id.btnFontBesar -> 1.15f
                 else -> 1.0f
             }
 
@@ -106,6 +117,10 @@ class SettingFragment : Fragment() {
                 requireActivity().recreate()
             }
         }
+
+        binding.btnFontKecil.setOnClickListener(clickListener)
+        binding.btnFontNormal.setOnClickListener(clickListener)
+        binding.btnFontBesar.setOnClickListener(clickListener)
     }
 
     private fun showTimePicker(isJamBuka: Boolean) {
