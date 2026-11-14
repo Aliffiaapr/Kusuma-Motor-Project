@@ -1,84 +1,155 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Pembungkus luar melengkung 24dp HANYA di bagian atas (khas Bottom Sheet) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_card_white"
-    android:gravity="center_horizontal"
+    android:background="@drawable/bg_bottom_white"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:paddingHorizontal="24dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="32dp">
 
-    <!-- Icon Peringatan Kuning -->
-    <ImageView
-        android:layout_width="70dp"
-        android:layout_height="70dp"
-        android:layout_marginBottom="16dp"
-        android:src="@android:drawable/ic_dialog_alert"
-        app:tint="#FBC02D" />
+    <!-- Drag Handle (Garis kecil abu-abu di puncak) -->
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="24dp"
+        android:background="@drawable/bg_pill_gray" />
 
-    <!-- Teks Pertanyaan Konfirmasi -->
-    <TextView
-        android:id="@+id/tvPesanKonfirmasi"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:lineSpacingExtra="4dp"
-        android:text="Apakah servis untuk [ H 4444 GJ - Aliffia Anggun PR ] sudah selesai?"
-        android:textColor="#000000"
-        android:textSize="16sp"
-        android:textStyle="bold" />
-
-    <!-- Label Catatan Admin -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:layout_marginBottom="6dp"
-        android:text="Catatan Servis / Saran (Opsional)"
-        android:textColor="#000000"
-        android:textSize="12sp"
-        android:textStyle="bold" />
-
-    <!-- Input Catatan Admin -->
-    <EditText
-        android:id="@+id/etCatatanAdmin"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#E0F7FA"
-        android:gravity="top"
-        android:hint="Contoh: Ganti oli Shell 10W-40, filter oli. Saran servis berkala 2 bulan lagi."
-        android:inputType="textMultiLine"
-        android:minLines="3"
-        android:padding="12dp"
-        android:textSize="13sp" />
-
-    <!-- Tombol Batal & Selesai -->
+    <!-- 1. HEADER (Kiri: Ikon Cyan | Kanan: Judul & Subjudul) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Kotak Ikon Centang (Warna Soft Cyan) -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="16dp"
+            app:cardBackgroundColor="#E0F7FF"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_success_badge" />
+        </androidx.cardview.widget.CardView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Konfirmasi Servis Selesai"
+                android:textColor="#0F172A"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Pastikan seluruh pengerjaan telah dicek"
+                android:textColor="#64748B"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 2. IDENTITAS KENDARAAN (Kapsul Gelap Dark Charcoal) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/bg_dropdown_dark"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp">
+
+        <TextView
+            android:id="@+id/tvPlatNomorKonfirmasi"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="H 23 JK"
+            android:textColor="#00C8FF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvNamaPelangganKonfirmasi"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="• Ziyo"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 3. INPUT CATATAN (Outline Cyan) -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="8dp"
+        android:text="Catatan Servis / Saran (Opsional)"
+        android:textColor="#0F172A"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/etCatatanAdmin"
+        android:layout_width="match_parent"
+        android:layout_height="100dp"
+        android:background="@drawable/bg_outline_cyan"
+        android:gravity="top"
+        android:hint="Contoh: Ganti oli Shell 10W-40, filter oli. Saran servis berkala 2 bulan lagi."
+        android:inputType="textMultiLine"
+        android:padding="16dp"
+        android:textColor="#0F172A"
+        android:textColorHint="#94A3B8"
+        android:textSize="13sp" />
+
+    <!-- 4. TOMBOL AKSI (Proporsi 38% Batal : 62% Selesai) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/btnBatalSelesai"
-            style="?attr/materialButtonOutlinedStyle"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
+            android:layout_height="48dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="0.38"
+            android:backgroundTint="#FFFFFF"
             android:text="Batal"
-            android:textColor="#000000"
-            app:strokeColor="#000000" />
+            android:textAllCaps="false"
+            android:textColor="#0F172A"
+            app:cornerRadius="12dp"
+            app:strokeColor="#CBD5E1"
+            app:strokeWidth="1dp" />
 
         <Button
             android:id="@+id/btnKonfirmasiSelesai"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:backgroundTint="#4FC3F7"
+            android:layout_height="48dp"
+            android:layout_weight="0.62"
+            android:backgroundTint="#00C8FF"
             android:text="Selesai"
-            android:textColor="#000000"
-            android:textStyle="bold" />
+            android:textAllCaps="false"
+            android:textColor="#121212"
+            android:textStyle="bold"
+            app:cornerRadius="12dp" />
     </LinearLayout>
+
 </LinearLayout>

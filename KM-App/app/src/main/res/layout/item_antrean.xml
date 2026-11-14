@@ -90,6 +90,7 @@
                 android:textStyle="bold" />
 
             <ImageView
+                android:id="@+id/ivArrowStatus"
                 android:layout_width="12dp"
                 android:layout_height="12dp"
                 android:layout_marginStart="6dp"

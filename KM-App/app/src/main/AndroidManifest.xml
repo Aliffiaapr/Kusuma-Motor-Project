@@ -29,9 +29,13 @@
 
         <activity
             android:name=".activity.MainActivity"
-            android:exported="false"
-            android:launchMode="singleTop" />
-
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="OPEN_MAIN_FROM_NOTIF" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <service
             android:name=".service.MyFirebaseMessagingService"

@@ -80,7 +80,8 @@ class RiwayatAdapter(
 
             if (isSelesai) {
                 tvStatusRiwayatBadge.text = "Selesai"
-                tvStatusRiwayatBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2196F3"))
+                tvStatusRiwayatBadge.setTextColor(Color.parseColor("#00C8FF"))
+                tvStatusRiwayatBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#16333D"))
 
                 val catatan = currentItem.catatanAdmin.ifEmpty { "-" }
                 tvCatatanRiwayat.text = "Catatan Admin: $catatan"
@@ -94,15 +95,17 @@ class RiwayatAdapter(
                 }
             } else {
                 tvStatusRiwayatBadge.text = "Ditunda"
-                tvStatusRiwayatBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E53935"))
+                tvStatusRiwayatBadge.setTextColor(Color.parseColor("#EF4444"))
+                tvStatusRiwayatBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#450A0A"))
 
                 val catatanDitunda = currentItem.catatanAdmin.ifEmpty { "-" }
-                val htmlContent = "<font color='#DC2626'>Catatan Ditunda: $catatanDitunda</font>"
+                val htmlContent = "<font color='#EF4444'>Catatan Ditunda: $catatanDitunda</font>"
 
                 tvCatatanRiwayat.text = HtmlCompat.fromHtml(htmlContent, HtmlCompat.FROM_HTML_MODE_LEGACY)
                 tvServisKembaliRiwayat.visibility = View.GONE
             }
 
+            // Hanya seluruh kartu yang dapat diklik untuk membuka detail riwayat
             cardRiwayatItem.setOnClickListener { onItemClick(currentItem) }
         }
     }
@@ -129,7 +132,7 @@ class RiwayatAdapter(
 
         return try {
             val sdf = SimpleDateFormat(formatPattern, Locale.getDefault())
-            sdf.isLenient = false // Wajib ada agar tidak bergeser ke tahun 0025
+            sdf.isLenient = false
             sdf.parse(trimmed)
         } catch (e: Exception) {
             null

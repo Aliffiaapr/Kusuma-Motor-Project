@@ -447,13 +447,13 @@ class DashboardFragment : Fragment() {
     // 9. Dialog Konfirmasi Selesai
     private fun showDialogKonfirmasiSelesai(item: Antrean) {
         val bindingDialog = DialogKonfirmasiSelesaiBinding.inflate(layoutInflater)
-        val dialog = AlertDialog.Builder(requireContext())
-            .setView(bindingDialog.root)
-            .create()
+        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(requireContext())
+        dialog.setContentView(bindingDialog.root)
 
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.findViewById<android.view.View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundResource(android.R.color.transparent)
 
-        bindingDialog.tvPesanKonfirmasi.text = "Apakah servis untuk [ ${item.platNomor} - ${item.displayNama} ] sudah selesai?"
+        bindingDialog.tvPlatNomorKonfirmasi.text = item.platNomor
+        bindingDialog.tvNamaPelangganKonfirmasi.text = "• ${item.displayNama}"
 
         bindingDialog.btnBatalSelesai.setOnClickListener { dialog.dismiss() }
 
@@ -656,15 +656,16 @@ class DashboardFragment : Fragment() {
     // 11. Dialog Konfirmasi Ditunda
     private fun showDialogKonfirmasiDitunda(item: Antrean) {
         val bindingDialog = DialogKonfirmasiDitundaBinding.inflate(layoutInflater)
-        val dialog = AlertDialog.Builder(requireContext())
-            .setView(bindingDialog.root)
-            .create()
 
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(requireContext())
+        dialog.setContentView(bindingDialog.root)
 
-        bindingDialog.tvPesanKonfirmasiDitunda.text =
-            "Apakah reservasi untuk [ ${item.platNomor} - ${item.displayNama} ] ingin ditunda?"
+        dialog.window?.findViewById<android.view.View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundResource(android.R.color.transparent)
 
+        bindingDialog.tvPlatNomorDitunda.text = item.platNomor
+        bindingDialog.tvNamaPelangganDitunda.text = "• ${item.displayNama}"
+
+        // Logika Chip tetap dipertahankan
         val chips = listOf(
             bindingDialog.chipReschedule,
             bindingDialog.chipBengkelPenuh,

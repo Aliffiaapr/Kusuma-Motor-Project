@@ -3,128 +3,223 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_card_white"
-    android:gravity="center_horizontal"
+    android:background="@drawable/bg_bottom_white"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:paddingHorizontal="24dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="32dp">
 
-    <!-- Icon Peringatan Merah -->
-    <ImageView
-        android:layout_width="70dp"
-        android:layout_height="70dp"
-        android:layout_marginBottom="16dp"
-        android:src="@android:drawable/ic_dialog_alert"
-        app:tint="#E53935" />
+    <!-- Drag Handle -->
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="24dp"
+        android:background="@drawable/bg_pill_gray" />
 
-    <!-- Teks Pertanyaan Konfirmasi -->
-    <TextView
-        android:id="@+id/tvPesanKonfirmasiDitunda"
+    <!-- 1. HEADER (Ikon Jam Merah + Judul & Subjudul) -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:lineSpacingExtra="4dp"
-        android:text="Apakah reservasi untuk [ H 4444 GJ - Aliffia Anggun PR ] ingin ditunda?"
-        android:textColor="#000000"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <!-- Label Chip Alasan Cepat -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="16dp"
+            app:cardBackgroundColor="#FEF2F2"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:src="@android:drawable/ic_menu_recent_history"
+                app:tint="#EF4444" />
+        </androidx.cardview.widget.CardView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tunda Reservasi"
+                android:textColor="#0F172A"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Pilih alasan penundaan untuk dicatat sistem"
+                android:textColor="#64748B"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 2. IDENTITAS KENDARAAN (Kapsul Gelap Dark Charcoal) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/bg_dropdown_dark"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp">
+
+        <TextView
+            android:id="@+id/tvPlatNomorDitunda"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="H 4444 GJ"
+            android:textColor="#00C8FF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvNamaPelangganDitunda"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="• Aliffia Anggun PR"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 3. PILIH ALASAN CEPAT -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="8dp"
         android:text="Pilih Alasan Cepat:"
-        android:textColor="#000000"
+        android:textColor="#0F172A"
         android:textSize="12sp"
         android:textStyle="bold" />
 
-    <!-- Scroll Horizontal Chip Alasan -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
         android:scrollbars="none">
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupAlasanDitunda"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:singleLine="true">
+            app:chipSpacingHorizontal="8dp"
+            app:singleLine="true"
+            app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipReschedule"
-                style="@style/Widget.MaterialComponents.Chip.Action"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Reschedule" />
+                android:text="Reschedule"
+                android:textColor="@color/chip_text_red_select"
+                android:textSize="12sp"
+                app:chipBackgroundColor="@color/chip_bg_red_select"
+                app:chipCornerRadius="16dp"
+                app:chipMinHeight="32dp"
+                app:chipStrokeColor="@color/chip_red_select"
+                app:chipStrokeWidth="1dp"
+                app:ensureMinTouchTargetSize="false" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipBengkelPenuh"
-                style="@style/Widget.MaterialComponents.Chip.Action"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Antrean Penuh" />
+                android:text="Antrean Penuh"
+                android:textColor="@color/chip_text_red_select"
+                android:textSize="12sp"
+                app:chipBackgroundColor="@color/chip_bg_red_select"
+                app:chipCornerRadius="16dp"
+                app:chipMinHeight="32dp"
+                app:chipStrokeColor="@color/chip_red_select"
+                app:chipStrokeWidth="1dp"
+                app:ensureMinTouchTargetSize="false" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipTidakDatang"
-                style="@style/Widget.MaterialComponents.Chip.Action"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tidak Datang" />
+                android:text="Tidak Datang"
+                android:textColor="@color/chip_text_red_select"
+                android:textSize="12sp"
+                app:chipBackgroundColor="@color/chip_bg_red_select"
+                app:chipCornerRadius="16dp"
+                app:chipMinHeight="32dp"
+                app:chipStrokeColor="@color/chip_red_select"
+                app:chipStrokeWidth="1dp"
+                app:ensureMinTouchTargetSize="false" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
-    <!-- Label Input Catatan Admin -->
+    <!-- 4. INPUT CATATAN PENUNDAAN -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="6dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="8dp"
         android:text="Catatan Penundaan / Tambahan"
-        android:textColor="#000000"
+        android:textColor="#0F172A"
         android:textSize="12sp"
         android:textStyle="bold" />
 
-    <!-- Input Catatan Penundaan (Latar Merah Soft) -->
     <EditText
         android:id="@+id/etCatatanDitunda"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#FFEBEE"
+        android:layout_height="96dp"
+        android:background="@drawable/bg_outline_red"
         android:gravity="top"
         android:hint="Atau tuliskan catatan spesifik..."
         android:inputType="textMultiLine"
-        android:minLines="3"
-        android:padding="12dp"
+        android:padding="14dp"
+        android:textColor="#0F172A"
+        android:textColorHint="#94A3B8"
         android:textSize="13sp" />
 
-    <!-- Tombol Batal & Ditunda -->
+    <!-- 5. TOMBOL AKSI (38% Batal : 62% Ditunda) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="24dp"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/btnBatalDitunda"
-            style="?attr/materialButtonOutlinedStyle"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
+            android:layout_height="48dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="0.38"
+            android:backgroundTint="#FFFFFF"
             android:text="Batal"
-            android:textColor="#000000"
-            app:strokeColor="#000000" />
+            android:textAllCaps="false"
+            android:textColor="#0F172A"
+            app:cornerRadius="12dp"
+            app:strokeColor="#CBD5E1"
+            app:strokeWidth="1dp" />
 
         <Button
             android:id="@+id/btnKonfirmasiDitunda"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:backgroundTint="#E53935"
+            android:layout_height="48dp"
+            android:layout_weight="0.62"
+            android:backgroundTint="#EF4444"
             android:text="Ditunda"
+            android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            app:cornerRadius="12dp" />
     </LinearLayout>
+
 </LinearLayout>

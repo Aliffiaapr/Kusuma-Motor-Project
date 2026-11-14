@@ -10,33 +10,39 @@
         android:id="@+id/tvHeaderBulanGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="6dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginBottom="8dp"
         android:text="Januari 2026 (0)"
-        android:textColor="#000000"
+        android:textColor="#0F172A"
         android:textSize="14sp"
         android:textStyle="bold" />
 
     <!-- Card Riwayat -->
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardRiwayatItem"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="10dp"
+        android:clickable="true"
+        android:focusable="true"
         app:cardBackgroundColor="#FFFFFF"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="2dp">
+        app:cardCornerRadius="14dp"
+        app:cardElevation="1dp"
+        app:strokeColor="#E2E8F0"
+        app:strokeWidth="1dp">
 
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="12dp">
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
                 android:layout_centerVertical="true"
+                android:layout_marginEnd="12dp"
                 android:layout_toStartOf="@id/tvStatusRiwayatBadge"
                 android:orientation="vertical">
 
@@ -47,25 +53,26 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="H 4444 GJ - Aliffia Anggun PR"
-                    android:textColor="#000000"
-                    android:textSize="14sp"
+                    android:textColor="#0F172A"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvWaktuRiwayat"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="12 Januari 2026 - 07:15 WIB"
-                    android:textColor="#666666"
-                    android:textSize="12sp" />
+                    android:layout_marginTop="4dp"
+                    android:text="12 Januari 2026 | 07:15 WIB"
+                    android:textColor="#64748B"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
-                <!-- Teks Catatan Admin (Warna Biru Miring & Khusus Catatan Bengkel) -->
+                <!-- Teks Catatan Admin / Ditunda -->
                 <TextView
                     android:id="@+id/tvCatatanRiwayat"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
                     android:ellipsize="end"
                     android:maxLines="3"
                     android:text="Catatan Admin: -"
@@ -77,29 +84,31 @@
                     android:id="@+id/tvServisKembaliRiwayat"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
+                    android:layout_marginTop="4dp"
                     android:text="🔄 Servis Kembali: 23-10-2026"
-                    android:textColor="#16A34A"
+                    android:textColor="#0D9488"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- Badge Status Statis -->
+            <!-- Badge Status Statis (Tanpa Panah / Non-Klik) -->
             <TextView
                 android:id="@+id/tvStatusRiwayatBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
-                android:background="@drawable/bg_badge_rounded"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
+                android:background="@drawable/bg_pill_gray"
+                android:clickable="false"
+                android:focusable="false"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="7dp"
                 android:text="Selesai"
-                android:textColor="#FFFFFF"
+                android:textColor="#00C8FF"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
         </RelativeLayout>
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

@@ -32,6 +32,7 @@ class AntreanAdapter(
         val item = listAntrean[position]
 
         with(holder.binding) {
+            // Perbaikan format teks Plat dan Nama menjadi sejajar
             tvPlatDanNama.text = "${item.platNomor} - ${item.displayNama}"
 
             val jamStr = item.displayJam
@@ -60,16 +61,24 @@ class AntreanAdapter(
             }
             tvStatusBadge.text = statusUi
 
-            btnStatusBadge.setBackgroundResource(R.drawable.bg_badge_rounded)
-
-            val warnaHex = when (item.status) {
-                "Menunggu" -> "#FBC02D"
-                "Diproses" -> "#4CAF50"
-                "Ditunda" -> "#E53935"
-                "Selesai", "ACC" -> "#2196F3"
-                else -> "#FBC02D"
+            // PEWARNAAN BADGE DINAMIS (Teks, Ikon Panah, dan Latar)
+            when (item.status) {
+                "Selesai", "ACC", "Diproses" -> {
+                    tvStatusBadge.setTextColor(Color.parseColor("#00C8FF"))
+                    ivArrowStatus.setColorFilter(Color.parseColor("#00C8FF"))
+                    btnStatusBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#16333D"))
+                }
+                "Ditunda" -> {
+                    tvStatusBadge.setTextColor(Color.parseColor("#EF4444"))
+                    ivArrowStatus.setColorFilter(Color.parseColor("#EF4444"))
+                    btnStatusBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#450A0A"))
+                }
+                else -> { // Menunggu / Pending
+                    tvStatusBadge.setTextColor(Color.parseColor("#D97706"))
+                    ivArrowStatus.setColorFilter(Color.parseColor("#D97706"))
+                    btnStatusBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEF3C7"))
+                }
             }
-            btnStatusBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor(warnaHex))
 
             cardAntrean.setOnClickListener { onItemClick(item) }
 

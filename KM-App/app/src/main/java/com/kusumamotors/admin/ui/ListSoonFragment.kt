@@ -402,14 +402,13 @@ class ListSoonFragment : Fragment() {
 
     private fun showDialogKonfirmasiDitunda(item: Antrean) {
         val bindingDialog = DialogKonfirmasiDitundaBinding.inflate(layoutInflater)
-        val dialog = AlertDialog.Builder(requireContext())
-            .setView(bindingDialog.root)
-            .create()
+        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(requireContext())
+        dialog.setContentView(bindingDialog.root)
 
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.findViewById<android.view.View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundResource(android.R.color.transparent)
 
-        bindingDialog.tvPesanKonfirmasiDitunda.text =
-            "Apakah reservasi untuk [ ${item.platNomor} - ${item.displayNama} ] ingin ditunda?"
+        bindingDialog.tvPlatNomorDitunda.text = item.platNomor
+        bindingDialog.tvNamaPelangganDitunda.text = "• ${item.displayNama}"
 
         val chips = listOf(
             bindingDialog.chipReschedule,

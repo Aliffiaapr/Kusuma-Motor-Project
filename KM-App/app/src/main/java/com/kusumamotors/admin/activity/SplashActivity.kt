@@ -1,6 +1,7 @@
 package com.kusumamotors.admin.activity
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -14,18 +15,35 @@ class SplashActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_splash)
 
-        window.statusBarColor = android.graphics.Color.parseColor("#121212")
+        window.statusBarColor = Color.parseColor("#121212")
 
-        Handler(Looper.getMainLooper()).postDelayed({
+        // Hanya skip splash jika benar-benar membawa data dari klik notifikasi
+        val extras = intent.extras
+        val isFromNotification = extras != null && (
+                extras.containsKey("google.message_id") ||
+                        extras.containsKey("FROM_NOTIFICATION") ||
+                        extras.containsKey("antrean_id") ||
+                        extras.containsKey("antreanId") ||
+                        extras.containsKey("id_antrean")
+                )
+
+        if (isFromNotification) {
             checkUserSession()
-        }, 2000)
+        } else {
+            Handler(Looper.getMainLooper()).postDelayed({
+                checkUserSession()
+            }, 2000)
+        }
     }
 
     private fun checkUserSession() {
         val currentUser = FirebaseAuth.getInstance().currentUser
 
         if (currentUser != null) {
-            startActivity(Intent(this, MainActivity::class.java))
+            val mainIntent = Intent(this, MainActivity::class.java).apply {
+                intent.extras?.let { putExtras(it) }
+            }
+            startActivity(mainIntent)
         } else {
             startActivity(Intent(this, LoginActivity::class.java))
         }

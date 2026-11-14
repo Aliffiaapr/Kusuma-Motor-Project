@@ -43,6 +43,7 @@ class ListSoonAdapter(
             }
 
             tvPlatDanNamaSoon.text = "${currentItem.platNomor} - ${currentItem.displayNama}"
+
             val jamStr = currentItem.displayJam
             tvWaktuLayananSoon.text = if (jamStr.isNotEmpty()) {
                 "$jamStr | ${currentItem.layanan}"
@@ -56,13 +57,25 @@ class ListSoonAdapter(
                 else -> "Mendatang"
             }
             tvStatusSoonBadge.text = statusUi
-            val warnaHex = when (statusUi) {
-                "Dikonfirmasi" -> "#0D9488"
-                "Mendatang" -> "#F59342"
-                "Ditunda"   -> "#E53935"
-                else        -> "#FFC107"
+
+            // PEWARNAAN BADGE DINAMIS (Teks, Ikon Panah, dan Latar)
+            when (statusUi) {
+                "Dikonfirmasi" -> {
+                    tvStatusSoonBadge.setTextColor(Color.parseColor("#00C8FF"))
+                    ivArrowStatus.setColorFilter(Color.parseColor("#00C8FF"))
+                    btnStatusSoon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#16333D"))
+                }
+                "Ditunda" -> {
+                    tvStatusSoonBadge.setTextColor(Color.parseColor("#EF4444"))
+                    ivArrowStatus.setColorFilter(Color.parseColor("#EF4444"))
+                    btnStatusSoon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#450A0A"))
+                }
+                else -> { // "Mendatang"
+                    tvStatusSoonBadge.setTextColor(Color.parseColor("#D97706"))
+                    ivArrowStatus.setColorFilter(Color.parseColor("#D97706"))
+                    btnStatusSoon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEF3C7"))
+                }
             }
-            btnStatusSoon.backgroundTintList = ColorStateList.valueOf(Color.parseColor(warnaHex))
 
             cardSoonItem.setOnClickListener { onItemClick(currentItem) }
 
