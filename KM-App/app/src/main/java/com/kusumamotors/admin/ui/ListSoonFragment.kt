@@ -405,8 +405,9 @@ class ListSoonFragment : Fragment() {
         val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(requireContext())
         dialog.setContentView(bindingDialog.root)
 
-        dialog.window?.findViewById<android.view.View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundResource(android.R.color.transparent)
-
+        dialog.setOnShowListener {
+            (bindingDialog.root.parent as? View)?.setBackgroundResource(android.R.color.transparent)
+        }
         bindingDialog.tvPlatNomorDitunda.text = item.platNomor
         bindingDialog.tvNamaPelangganDitunda.text = "• ${item.displayNama}"
 

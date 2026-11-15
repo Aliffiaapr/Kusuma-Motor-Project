@@ -285,9 +285,11 @@ class DashboardFragment : Fragment() {
                         val pesanWA = "Halo Kak ${antrean.displayNama}, kendaraan Anda [ ${antrean.platNomor} - ${antrean.displayUnit} ] saat ini:\n\n*[ STATUS: DIPROSES ]*\n\n" +
                                 "Perkembangan pengerjaan selanjutnya akan kami informasikan kembali.\nHarap ditunggu ya kak, Terima Kasih!"
                         requireContext().showSuccessDialog(
-                            pesanDialog = "Status servis [ ${antrean.platNomor} ]\nmenjadi Diproses",
+                            pesanDialog = "Perubahan status servis telah tersimpan di sistem",
                             nomorWa = antrean.displayWa,
-                            pesanWa = pesanWA
+                            pesanWa = pesanWA,
+                            platNomor = antrean.platNomor,
+                            statusBaru = "Diproses"
                         )
                     } else {
                         Toast.makeText(requireContext(), "Status diperbarui ke $statusBaru", Toast.LENGTH_SHORT).show()
@@ -434,7 +436,6 @@ class DashboardFragment : Fragment() {
                     if (item.displayJam.isNotEmpty()) "${item.tanggalReservasi} jam ${item.displayJam}" else item.tanggalReservasi
                 }
 
-                // Selalu pesan konfirmasi reservasi
                 val pesanText = "Halo Kak ${item.displayNama}, kami dari Kusuma Motors ingin mengonfirmasi mengenai reservasi servis untuk kendaraan ${item.displayUnit} [${item.platNomor}]. Apakah benar melakukan reservasi pada $formattedWaktu?\n\nMohon konfirmasi: Ya / Tidak"
 
                 kirimNotifikasiWA(item.displayWa, pesanText)
@@ -450,7 +451,9 @@ class DashboardFragment : Fragment() {
         val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(requireContext())
         dialog.setContentView(bindingDialog.root)
 
-        dialog.window?.findViewById<android.view.View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundResource(android.R.color.transparent)
+        dialog.setOnShowListener {
+            (bindingDialog.root.parent as? View)?.setBackgroundResource(android.R.color.transparent)
+        }
 
         bindingDialog.tvPlatNomorKonfirmasi.text = item.platNomor
         bindingDialog.tvNamaPelangganKonfirmasi.text = "• ${item.displayNama}"
@@ -495,9 +498,11 @@ class DashboardFragment : Fragment() {
                 if (isAdded && context != null) {
                     val pesanWA = "Halo Kak ${antrean.displayNama}, status pengerjaan servis untuk kendaraan [ ${antrean.platNomor} - ${antrean.displayUnit} ] saat ini:\n\n*[ STATUS: SELESAI ]*\n\nKendaraan sudah siap untuk diambil.\nTerima kasih telah menggunakan jasa Kusuma Motors."
                     requireContext().showSuccessDialog(
-                        pesanDialog = "Servis Berhasil\nDiselesaikan !",
+                        pesanDialog = "Servis telah selesai dan tersimpan di sistem",
                         nomorWa = antrean.displayWa,
-                        pesanWa = pesanWA
+                        pesanWa = pesanWA,
+                        platNomor = antrean.platNomor,
+                        statusBaru = "Selesai"
                     )
                 }
             }
@@ -518,18 +523,21 @@ class DashboardFragment : Fragment() {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         val calendar = Calendar.getInstance()
-        var selectedDateFormatted = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(calendar.time)
+        var selectedDateFormatted = ""
         var selectedTimeFormatted = ""
 
         dialogBinding.btnPilihTanggal.setOnClickListener {
             val datePickerDialog = DatePickerDialog(requireContext(), { _, year, month, dayOfMonth ->
                 calendar.set(year, month, dayOfMonth)
                 selectedDateFormatted = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(calendar.time)
-                val displayDate = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(calendar.time)
+                val displayDate = SimpleDateFormat("dd MMM yyyy", Locale("id", "ID")).format(calendar.time)
                 dialogBinding.btnPilihTanggal.text = "$displayDate ▼"
+                dialogBinding.btnPilihTanggal.setTextColor(Color.parseColor("#0F172A"))
 
                 selectedTimeFormatted = ""
-                dialogBinding.btnPilihJam.text = "Pilih Jam Service ▼"
+                dialogBinding.btnPilihJam.text = "Pilih waktu  ▼"
+                dialogBinding.btnPilihJam.setTextColor(Color.parseColor("#64748B"))
+                dialogBinding.tvErrorWaktuService.visibility = View.GONE
             }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
 
             datePickerDialog.datePicker.minDate = System.currentTimeMillis() - 1000
@@ -537,6 +545,12 @@ class DashboardFragment : Fragment() {
         }
 
         dialogBinding.btnPilihJam.setOnClickListener {
+            if (selectedDateFormatted.isEmpty()) {
+                dialogBinding.tvErrorWaktuService.text = "Pilih tanggal terlebih dahulu"
+                dialogBinding.tvErrorWaktuService.visibility = View.VISIBLE
+                return@setOnClickListener
+            }
+
             val settingsRef = FirebaseDatabase.getInstance().getReference("settings/jamOperasional")
             val slotRef = FirebaseDatabase.getInstance().getReference("slot_terisi/$selectedDateFormatted")
 
@@ -547,7 +561,7 @@ class DashboardFragment : Fragment() {
                 }
 
                 if (listJam.isEmpty()) {
-                    Toast.makeText(requireContext(), "Jam operasional belum diatur di Setting", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Jam operasional belum diatur di Pengaturan", Toast.LENGTH_SHORT).show()
                     return@addOnSuccessListener
                 }
 
@@ -574,6 +588,8 @@ class DashboardFragment : Fragment() {
                             } else {
                                 selectedTimeFormatted = chosenJam
                                 dialogBinding.btnPilihJam.text = "$selectedTimeFormatted ▼"
+                                dialogBinding.btnPilihJam.setTextColor(Color.parseColor("#0F172A"))
+                                dialogBinding.tvErrorWaktuService.visibility = View.GONE
                             }
                         }
                         .show()
@@ -589,27 +605,64 @@ class DashboardFragment : Fragment() {
         dialogBinding.btnBatal.setOnClickListener { dialog.dismiss() }
 
         dialogBinding.btnSimpan.setOnClickListener {
-            val plat = dialogBinding.etPlatNomor.text.toString().trim()
+            val plat = dialogBinding.etPlatNomor.text.toString().trim().uppercase(Locale.getDefault())
             val nama = dialogBinding.etNama.text.toString().trim()
             val wa = dialogBinding.etWhatsapp.text.toString().trim()
             val unit = dialogBinding.etJenisMobil.text.toString().trim()
             val keluhan = dialogBinding.etKeluhan.text.toString().trim()
 
+            // Reset error sebelumnya
+            dialogBinding.tilKeluhan.error = null
+            dialogBinding.tvErrorWaktuService.visibility = View.GONE
+
+            // 1. Validasi Plat Nomor (Wajib)
             if (plat.isEmpty()) {
-                dialogBinding.etPlatNomor.error = "Plat nomor wajib diisi"
-                return@setOnClickListener
-            }
-            if (nama.isEmpty()) {
-                dialogBinding.etNama.error = "Nama wajib diisi"
-                return@setOnClickListener
-            }
-            if (selectedTimeFormatted.isEmpty()) {
-                Toast.makeText(requireContext(), "Pilih jam service terlebih dahulu", Toast.LENGTH_SHORT).show()
+                dialogBinding.etPlatNomor.error = "Plat nomor wajib diisi!"
+                dialogBinding.etPlatNomor.requestFocus()
                 return@setOnClickListener
             }
 
+            // 2. Validasi Nama Pelanggan (Wajib)
+            if (nama.isEmpty()) {
+                dialogBinding.etNama.error = "Nama pelanggan wajib diisi!"
+                dialogBinding.etNama.requestFocus()
+                return@setOnClickListener
+            }
+
+            // 3. Validasi Nomor WhatsApp (Wajib, diawali 0 atau 62, 10 - 15 digit)
+            if (wa.isEmpty()) {
+                dialogBinding.etWhatsapp.error = "Nomor WhatsApp wajib diisi!"
+                dialogBinding.etWhatsapp.requestFocus()
+                return@setOnClickListener
+            }
+            if (!wa.startsWith("0") && !wa.startsWith("62")) {
+                dialogBinding.etWhatsapp.error = "Nomor WhatsApp harus diawali angka 0 atau 62!"
+                dialogBinding.etWhatsapp.requestFocus()
+                return@setOnClickListener
+            }
+            if (wa.length < 10 || wa.length > 15) {
+                dialogBinding.etWhatsapp.error = "Nomor WhatsApp harus antara 10 hingga 15 angka!"
+                dialogBinding.etWhatsapp.requestFocus()
+                return@setOnClickListener
+            }
+
+            // 4. Validasi Jenis Unit (Wajib)
+            if (unit.isEmpty()) {
+                dialogBinding.etJenisMobil.error = "Jenis unit kendaraan wajib diisi!"
+                dialogBinding.etJenisMobil.requestFocus()
+                return@setOnClickListener
+            }
+
+            // 5. Validasi Tanggal & Jam Service (Wajib - Pesan teks merah di bawah kolom)
+            if (selectedDateFormatted.isEmpty() || selectedTimeFormatted.isEmpty()) {
+                dialogBinding.tvErrorWaktuService.text = "Tanggal dan jam harus diisi"
+                dialogBinding.tvErrorWaktuService.visibility = View.VISIBLE
+                return@setOnClickListener
+            }
+
+            // 6. Keluhan (Opsional, hanya batasi maksimal 250 karakter)
             if (keluhan.length > 250) {
-                dialogBinding.etKeluhan.error = "Keluhan tidak boleh lebih dari 250 karakter!"
+                dialogBinding.tilKeluhan.error = "Keluhan tidak boleh lebih dari 250 karakter!"
                 dialogBinding.etKeluhan.requestFocus()
                 return@setOnClickListener
             }
@@ -620,9 +673,9 @@ class DashboardFragment : Fragment() {
 
             val dataAntrean = HashMap<String, Any>()
             dataAntrean["namaPelanggan"] = nama
-            dataAntrean["nomorWhatsapp"] = wa.ifEmpty { "-" }
+            dataAntrean["nomorWhatsapp"] = wa
             dataAntrean["platNomor"] = plat
-            dataAntrean["jenisUnit"] = unit.ifEmpty { "-" }
+            dataAntrean["jenisUnit"] = unit
             dataAntrean["waktuServis"] = selectedTimeFormatted
             dataAntrean["jamServis"] = selectedTimeFormatted
             dataAntrean["layanan"] = "On-Site"
@@ -644,7 +697,10 @@ class DashboardFragment : Fragment() {
 
             rootRef.updateChildren(updates).addOnSuccessListener {
                 dialog.dismiss()
-                requireContext().showSuccessDialog("Antrian berhasil di\ntambahkan !")
+                requireContext().showSuccessDialog(
+                    pesanDialog = "Antrean baru berhasil ditambahkan ke jadwal",
+                    judulDialog = "Antrean Ditambahkan"
+                )
             }.addOnFailureListener {
                 Toast.makeText(requireContext(), "Gagal menyimpan data antrean", Toast.LENGTH_SHORT).show()
             }
@@ -660,12 +716,12 @@ class DashboardFragment : Fragment() {
         val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(requireContext())
         dialog.setContentView(bindingDialog.root)
 
-        dialog.window?.findViewById<android.view.View>(com.google.android.material.R.id.design_bottom_sheet)?.setBackgroundResource(android.R.color.transparent)
-
+        dialog.setOnShowListener {
+            (bindingDialog.root.parent as? View)?.setBackgroundResource(android.R.color.transparent)
+        }
         bindingDialog.tvPlatNomorDitunda.text = item.platNomor
         bindingDialog.tvNamaPelangganDitunda.text = "• ${item.displayNama}"
 
-        // Logika Chip tetap dipertahankan
         val chips = listOf(
             bindingDialog.chipReschedule,
             bindingDialog.chipBengkelPenuh,
@@ -725,11 +781,13 @@ class DashboardFragment : Fragment() {
         rootRef.updateChildren(updateMap)
             .addOnSuccessListener {
                 if (isAdded && context != null) {
-                    val pesanWA = "Halo Kak ${antrean.displayNama}, mohon maaf reservasi servis kendaraan [ ${antrean.platNomor} - ${antrean.displayUnit} ] saat ini: \n\n*[ STATUS: DITUNDA ]*\n\nKeterangan: $catatanDitunda\nSilakan hubungi kami untuk informasi lebih lanjut."
+                    val pesanWA = "Halo Kak ${antrean.displayNama}, mohon maaf reservasi servis kendaraan [ ${antrean.platNomor} - ${antrean.displayUnit} ] saat ini:\n\n*[ STATUS: DITUNDA ]*\n\nKeterangan: $catatanDitunda\nSilakan hubungi kami untuk informasi lebih lanjut."
                     requireContext().showSuccessDialog(
-                        pesanDialog = "Status servis [ ${antrean.platNomor} ]\nmenjadi Ditunda",
+                        pesanDialog = "Status servis telah diubah menjadi Ditunda",
                         nomorWa = antrean.displayWa,
-                        pesanWa = pesanWA
+                        pesanWa = pesanWA,
+                        platNomor = antrean.platNomor,
+                        statusBaru = "Ditunda"
                     )
                 }
             }
