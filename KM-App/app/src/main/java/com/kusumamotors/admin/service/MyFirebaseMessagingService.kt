@@ -27,7 +27,6 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
 
-        // 1. Ambil Judul & Pesan dari Notification Payload / Data Payload
         val title = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
             ?: "Kusuma Motors Admin"
@@ -36,7 +35,6 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             ?: remoteMessage.data["body"]
             ?: "Ada pembaruan data reservasi."
 
-        // 2. Ambil Action & ID Reservasi (Mendukung ID dari Reservasi Baru, Cron Auto-Cancel, dan Cron Reminder H-1)
         val action = remoteMessage.data["action"] ?: ""
         val idReservasi = remoteMessage.data["idReservasi"]
             ?: remoteMessage.data["id_reservasi"]
@@ -54,7 +52,6 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         val channelId = "kusuma_admin_channel_v2"
         val notificationId = System.currentTimeMillis().toInt()
 
-        // Intent saat Notifikasi Diklik (Membuka MainActivity dengan membawa data Extra)
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("EXTRA_ACTION", action)
@@ -67,11 +64,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-
-        // Suara Notifikasi bawaan HP
         val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
 
-        // Desain Notifikasi
         val builder = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setColor(ContextCompat.getColor(this, R.color.primary_blue))
@@ -86,7 +80,6 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        // Konfigurasi Channel Notifikasi untuk Android 8.0+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,

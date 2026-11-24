@@ -58,7 +58,6 @@ class ListSoonAdapter(
             }
             tvStatusSoonBadge.text = statusUi
 
-            // PEWARNAAN BADGE DINAMIS (Teks, Ikon Panah, dan Latar)
             when (statusUi) {
                 "Dikonfirmasi" -> {
                     tvStatusSoonBadge.setTextColor(Color.parseColor("#00C8FF"))

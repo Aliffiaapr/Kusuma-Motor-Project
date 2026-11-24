@@ -56,8 +56,6 @@ class DashboardFragment : Fragment() {
         setupListeners()
         getDataAntreanHariIni()
     }
-
-    // HELPER: Format dan Buka WhatsApp Intent
     private fun kirimNotifikasiWA(nomorWaRaw: String, pesan: String) {
         if (nomorWaRaw.isEmpty() || nomorWaRaw == "-") {
             Toast.makeText(requireContext(), "Nomor WhatsApp tidak ditemukan", Toast.LENGTH_SHORT).show()
@@ -77,13 +75,9 @@ class DashboardFragment : Fragment() {
             Toast.makeText(requireContext(), "Gagal membuka WhatsApp", Toast.LENGTH_SHORT).show()
         }
     }
-
-    // HELPER: Sanitasi key jam agar selaras dengan web (misal "07:00 WIB" -> "07_00_WIB")
     private fun sanitizeJamKey(jamStr: String): String {
         return jamStr.replace(Regex("[\\.\\:\\#\\$\\[\\]\\s]"), "_")
     }
-
-    // HELPER: Sanitasi key plat nomor agar aman dijadikan node Firebase
     private fun sanitizePlatKey(platStr: String): String {
         if (platStr.isEmpty() || platStr == "-") return ""
         return platStr.trim()
@@ -92,17 +86,14 @@ class DashboardFragment : Fragment() {
             .replace(Regex("\\s+"), "_")
     }
 
-    // 1. Tanggal Hari Ini (Format Indonesia)
     private fun setupCurrentDate() {
         val calendar = Calendar.getInstance().time
         val dateFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
         binding.tvCurrentDate.text = dateFormat.format(calendar)
     }
 
-    // 2. Inisialisasi RecyclerView & Adapter
     private fun setupRecyclerView() {
         antreanAdapter = AntreanAdapter(
-            context = requireContext(),
             onItemClick = { itemAntrean ->
                 showDialogDetailAntrean(itemAntrean)
             },
@@ -121,13 +112,11 @@ class DashboardFragment : Fragment() {
         }
     }
 
-    // 3. Listener untuk Tombol Tambah & Chip Filters
     private fun setupListeners() {
         binding.fabAddAntrean.setOnClickListener {
             showDialogTambahAntrean()
         }
 
-        // Filter Status
         binding.chipGroupStatus.setOnCheckedStateChangeListener { _, checkedIds ->
             selectedStatusFilter = if (checkedIds.isNotEmpty()) {
                 when (checkedIds[0]) {
@@ -144,7 +133,6 @@ class DashboardFragment : Fragment() {
             applyCombinedFilters()
         }
 
-        // Filter Layanan
         binding.chipGroupLayanan.setOnCheckedStateChangeListener { _, checkedIds ->
             selectedLayananFilter = if (checkedIds.isNotEmpty()) {
                 when (checkedIds[0]) {
@@ -159,7 +147,6 @@ class DashboardFragment : Fragment() {
         }
     }
 
-    // Penerapan Combined Filter (Status + Layanan)
     private fun applyCombinedFilters() {
         var filteredList = fullListHariIni.toList()
 
@@ -186,7 +173,6 @@ class DashboardFragment : Fragment() {
         antreanAdapter.submitList(sortedList)
     }
 
-    // 4. Load Realtime Data dari Firebase
     private fun getDataAntreanHariIni() {
         val dbRef = FirebaseDatabase.getInstance().getReference("reservasi")
         val rootRef = FirebaseDatabase.getInstance().reference
@@ -247,7 +233,6 @@ class DashboardFragment : Fragment() {
         })
     }
 
-    // 5. Update Status di Firebase + Dialog Sukses dengan Opsi WA (Diproses)
     private fun updateStatusAntrean(antrean: Antrean, statusBaru: String) {
         if (antrean.id.isEmpty()) return
 
@@ -303,7 +288,6 @@ class DashboardFragment : Fragment() {
             }
     }
 
-    // 6. Update Angka Badge Chip
     private fun updateChipCounts(listAntrean: List<Antrean>) {
         val totalAll = listAntrean.size
         val countDitunda = listAntrean.count { it.status.equals("Ditunda", ignoreCase = true) }
@@ -324,7 +308,6 @@ class DashboardFragment : Fragment() {
         binding.chipHomeService.text = if (countHomeService > 0) "Home Service ($countHomeService)" else "Home Service"
     }
 
-    // 8. Dialog Detail Antrean
     private fun showDialogDetailAntrean(item: Antrean) {
         val bindingDialog = DialogDetailAntreanBinding.inflate(layoutInflater)
         val dialog = AlertDialog.Builder(requireContext())
@@ -445,7 +428,6 @@ class DashboardFragment : Fragment() {
         dialog.show()
     }
 
-    // 9. Dialog Konfirmasi Selesai
     private fun showDialogKonfirmasiSelesai(item: Antrean) {
         val bindingDialog = DialogKonfirmasiSelesaiBinding.inflate(layoutInflater)
         val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(requireContext())
@@ -475,7 +457,6 @@ class DashboardFragment : Fragment() {
         dialog.show()
     }
 
-    // Simpan Status Selesai ke Firebase + Dialog Sukses dengan Opsi WA
     private fun selesaikanAntreanDenganCatatan(antrean: Antrean, catatanAdmin: String, tglReminder: String) {
         if (antrean.id.isEmpty()) return
 
@@ -513,7 +494,6 @@ class DashboardFragment : Fragment() {
             }
     }
 
-    // 10. Dialog Tambah Antrean Manual
     private fun showDialogTambahAntrean() {
         val dialogBinding = DialogTambahAntreanBinding.inflate(layoutInflater)
         val builder = AlertDialog.Builder(requireContext())
@@ -611,25 +591,21 @@ class DashboardFragment : Fragment() {
             val unit = dialogBinding.etJenisMobil.text.toString().trim()
             val keluhan = dialogBinding.etKeluhan.text.toString().trim()
 
-            // Reset error sebelumnya
             dialogBinding.tilKeluhan.error = null
             dialogBinding.tvErrorWaktuService.visibility = View.GONE
 
-            // 1. Validasi Plat Nomor (Wajib)
             if (plat.isEmpty()) {
                 dialogBinding.etPlatNomor.error = "Plat nomor wajib diisi!"
                 dialogBinding.etPlatNomor.requestFocus()
                 return@setOnClickListener
             }
 
-            // 2. Validasi Nama Pelanggan (Wajib)
             if (nama.isEmpty()) {
                 dialogBinding.etNama.error = "Nama pelanggan wajib diisi!"
                 dialogBinding.etNama.requestFocus()
                 return@setOnClickListener
             }
 
-            // 3. Validasi Nomor WhatsApp (Wajib, diawali 0 atau 62, 10 - 15 digit)
             if (wa.isEmpty()) {
                 dialogBinding.etWhatsapp.error = "Nomor WhatsApp wajib diisi!"
                 dialogBinding.etWhatsapp.requestFocus()
@@ -646,21 +622,19 @@ class DashboardFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            // 4. Validasi Jenis Unit (Wajib)
+
             if (unit.isEmpty()) {
                 dialogBinding.etJenisMobil.error = "Jenis unit kendaraan wajib diisi!"
                 dialogBinding.etJenisMobil.requestFocus()
                 return@setOnClickListener
             }
 
-            // 5. Validasi Tanggal & Jam Service (Wajib - Pesan teks merah di bawah kolom)
             if (selectedDateFormatted.isEmpty() || selectedTimeFormatted.isEmpty()) {
                 dialogBinding.tvErrorWaktuService.text = "Tanggal dan jam harus diisi"
                 dialogBinding.tvErrorWaktuService.visibility = View.VISIBLE
                 return@setOnClickListener
             }
 
-            // 6. Keluhan (Opsional, hanya batasi maksimal 250 karakter)
             if (keluhan.length > 250) {
                 dialogBinding.tilKeluhan.error = "Keluhan tidak boleh lebih dari 250 karakter!"
                 dialogBinding.etKeluhan.requestFocus()
@@ -709,7 +683,6 @@ class DashboardFragment : Fragment() {
         dialog.show()
     }
 
-    // 11. Dialog Konfirmasi Ditunda
     private fun showDialogKonfirmasiDitunda(item: Antrean) {
         val bindingDialog = DialogKonfirmasiDitundaBinding.inflate(layoutInflater)
 
@@ -754,7 +727,6 @@ class DashboardFragment : Fragment() {
         dialog.show()
     }
 
-    // Simpan Status Ditunda ke Firebase + Dialog Sukses dengan Opsi WA
     private fun tundaAntreanDenganCatatan(antrean: Antrean, catatanDitunda: String) {
         if (antrean.id.isEmpty()) return
 

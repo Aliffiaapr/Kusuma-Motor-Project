@@ -81,7 +81,6 @@ class SettingFragment : Fragment() {
         binding.tvTanggalSetting.text = dateFormat.format(Date())
     }
 
-    // --- FITUR PENGATURAN UKURAN FONT APLIKASI ---
     private fun setupFontSizeOptions() {
         val prefs = requireActivity().getSharedPreferences("app_settings", Context.MODE_PRIVATE)
         val currentScale = prefs.getFloat("font_scale", 1.0f)
@@ -215,7 +214,6 @@ class SettingFragment : Fragment() {
         return listSlot
     }
 
-    // --- FUNGSI GENERATE BITMAP QR CODE DENGAN ZXING ---
     private fun generateQRCodeBitmap(text: String): Bitmap {
         val writer = QRCodeWriter()
         val bitMatrix = writer.encode(text, BarcodeFormat.QR_CODE, 500, 500)
@@ -230,7 +228,6 @@ class SettingFragment : Fragment() {
         return bmp
     }
 
-    // --- FUNGSI SIMPAN GAMBAR QR KE GALERI HP ---
     private fun simpanBitmapKeGaleri(bitmap: Bitmap) {
         val filename = "QR_KusumaMotors_${System.currentTimeMillis()}.jpg"
 
@@ -268,7 +265,6 @@ class SettingFragment : Fragment() {
         }
     }
 
-    // --- DIALOG QR CODE BOOKING ---
     private fun showDialogQrCode() {
         val bindingDialog = DialogQrCodeBinding.inflate(layoutInflater)
         val dialog = AlertDialog.Builder(requireContext())
@@ -315,7 +311,6 @@ class SettingFragment : Fragment() {
         dialog.show()
     }
 
-    // --- DIALOG KONFIRMASI UBAH QR ---
     private fun showDialogKonfirmasiUbahQr() {
         val bindingDialog = DialogKonfirmasiUbahQrBinding.inflate(layoutInflater)
         val dialog = AlertDialog.Builder(requireContext())
@@ -375,7 +370,6 @@ class SettingFragment : Fragment() {
         dialog.show()
     }
 
-    // --- DIALOG UBAH PASSWORD ---
     private fun showDialogUbahPassword() {
         val bindingDialog = DialogUbahPasswordBinding.inflate(layoutInflater)
         val dialog = AlertDialog.Builder(requireContext())
@@ -407,7 +401,6 @@ class SettingFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            // Ubah Password Resmi di Server Firebase Authentication
             val user = FirebaseAuth.getInstance().currentUser
             if (user != null) {
                 user.updatePassword(passBaru)
@@ -427,7 +420,6 @@ class SettingFragment : Fragment() {
         dialog.show()
     }
 
-    // --- DIALOG LOGOUT ---
     private fun showDialogLogout() {
         val bindingDialog = DialogLogoutBinding.inflate(layoutInflater)
         val dialog = AlertDialog.Builder(requireContext())
@@ -441,16 +433,11 @@ class SettingFragment : Fragment() {
         bindingDialog.btnKonfirmasiLogout.setOnClickListener {
             dialog.dismiss()
 
-            // 1. Hapus Sesi Login Admin dari Firebase
             FirebaseAuth.getInstance().signOut()
-
-            // 2. Pindah ke LoginActivity & Bersihkan Halaman Sebelumnya (Backstack)
             val intent = Intent(requireContext(), LoginActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
             startActivity(intent)
-
-            // 3. Tutup Activity Utama (MainActivity)
             requireActivity().finish()
         }
 

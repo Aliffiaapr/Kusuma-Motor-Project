@@ -26,8 +26,6 @@ data class Antrean(
     var tanggalReservasi: String = "",
     var waktuDibuat: String = ""
 ) {
-
-    // Helper
     val displayNama: String get() = namaPelanggan.ifEmpty { nama }
     val displayUnit: String get() = jenisUnit.ifEmpty { jenisMobil }
     val displayWa: String get() = nomorWhatsapp.ifEmpty { whatsapp }

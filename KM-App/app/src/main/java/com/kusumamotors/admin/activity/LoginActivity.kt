@@ -27,7 +27,6 @@ class LoginActivity : AppCompatActivity() {
             var inputEmail = binding.etUsername.text.toString().trim()
             val inputPassword = binding.etPassword.text.toString().trim()
 
-            // Jika tidak mengetik @gmail.com, otomatis ditambahkan oleh sistem
             if (!inputEmail.contains("@")) {
                 inputEmail = "$inputEmail@gmail.com"
             }
@@ -44,7 +43,6 @@ class LoginActivity : AppCompatActivity() {
                     binding.etPassword.requestFocus()
                 }
                 else -> {
-                    // Login resmi menggunakan Firebase Auth (Sesuai UID di Rules Database)
                     auth.signInWithEmailAndPassword(inputEmail, inputPassword)
                         .addOnSuccessListener {
                             val intent = Intent(this, MainActivity::class.java)

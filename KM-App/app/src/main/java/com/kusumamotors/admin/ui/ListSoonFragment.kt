@@ -33,9 +33,9 @@ class ListSoonFragment : Fragment() {
     private lateinit var adapterSoon: ListSoonAdapter
     private val masterListSoon = mutableListOf<Antrean>()
 
-    private var selectedMonthFilter: String = "Semua" // YYYY-MM atau "Semua"
+    private var selectedMonthFilter: String = "Semua"
     private var searchQuery: String = ""
-    private var selectedStatusFilter: String = "Semua" // "Semua", "Dikonfirmasi", "Mendatang", "Ditunda"
+    private var selectedStatusFilter: String = "Semua"
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -55,7 +55,6 @@ class ListSoonFragment : Fragment() {
         fetchListSoonFromFirebase()
     }
 
-    // HELPER: Sanitasi key jam agar selaras dengan Web & Database (misal "07:00 WIB" -> "07_00_WIB")
     private fun sanitizeJamKey(jamStr: String): String {
         return jamStr.replace(Regex("[\\.\\:\\#\\$\\[\\]\\s]"), "_")
     }
@@ -85,7 +84,6 @@ class ListSoonFragment : Fragment() {
     }
 
     private fun setupSearchAndFilters() {
-        // 1. TextWatcher Search Bar
         binding.etSearchSoon.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -95,7 +93,6 @@ class ListSoonFragment : Fragment() {
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        // 2. Dropdown Filter Bulan Sederhana
         binding.btnFilterBulanSoon.setOnClickListener { view ->
             val contextThemeWrapper = androidx.appcompat.view.ContextThemeWrapper(
                 requireContext(),
@@ -130,7 +127,6 @@ class ListSoonFragment : Fragment() {
             popup.show()
         }
 
-        // 3. Chip Filter Status
         binding.chipGroupStatus.setOnCheckedChangeListener { _, checkedId ->
             selectedStatusFilter = when (checkedId) {
                 binding.chipACC.id -> "Dikonfirmasi"
@@ -193,13 +189,11 @@ class ListSoonFragment : Fragment() {
         })
     }
 
-    // GABUNGAN 3 FILTER: SEARCH + BULAN + CHIP STATUS & UPDATE COUNTER BADGE
     private fun applyCombinedFilters() {
         if (!isAdded || _binding == null) return
 
         var baseFilteredList = masterListSoon.toList()
 
-        // 1. Filter Bulan
         if (selectedMonthFilter != "Semua") {
             baseFilteredList = baseFilteredList.filter { item ->
                 item.tanggalReservasi.length >= 7 &&
@@ -207,7 +201,6 @@ class ListSoonFragment : Fragment() {
             }
         }
 
-        // 2. Filter Search Plat / Nama
         if (searchQuery.isNotEmpty()) {
             baseFilteredList = baseFilteredList.filter {
                 it.platNomor.lowercase().contains(searchQuery) ||
@@ -215,7 +208,6 @@ class ListSoonFragment : Fragment() {
             }
         }
 
-        // 3. Hitung Counter Badge untuk Chips (Real-Time)
         val countACC = baseFilteredList.count {
             it.status.equals("ACC", ignoreCase = true) || it.status.equals("Dikonfirmasi", ignoreCase = true)
         }
@@ -228,12 +220,10 @@ class ListSoonFragment : Fragment() {
             !isAcc && !isDitunda
         }
 
-        // Set Teks Chips Lengkap Dengan Angka Counter
         binding.chipACC.text = "Dikonfirmasi ($countACC)"
         binding.chipSoon.text = "Mendatang ($countSoon)"
         binding.chipDitunda.text = "Ditunda ($countDitunda)"
 
-        // 4. Filter Berdasarkan Chip Status Terpilih
         var finalList = baseFilteredList
         if (selectedStatusFilter != "Semua") {
             finalList = when (selectedStatusFilter) {
@@ -252,12 +242,10 @@ class ListSoonFragment : Fragment() {
             }
         }
 
-        // 5. Urutkan berdasarkan Tanggal Reservasi dan Jam Servis Ascending
         val sortedList = finalList.sortedWith(
             compareBy<Antrean> { it.tanggalReservasi }.thenBy { it.displayJam }
         )
 
-        // --- LOGIKA MENAMPILKAN / MENYEMBUNYIKAN EMPTY STATE ---
         if (sortedList.isEmpty()) {
             binding.rvListSoon.visibility = View.GONE
             binding.layoutEmptyState.visibility = View.VISIBLE
@@ -269,7 +257,6 @@ class ListSoonFragment : Fragment() {
         adapterSoon.submitList(sortedList)
     }
 
-    // UPDATE STATUS FIREBASE (SINKRON KE NODE /slot_terisi & /reservasi)
     private fun updateStatusFirebase(antrean: Antrean, statusBaru: String) {
         if (antrean.id.isEmpty()) return
 

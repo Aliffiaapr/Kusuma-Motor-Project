@@ -1,6 +1,5 @@
 package com.kusumamotors.admin
 
-import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.LayoutInflater
@@ -12,7 +11,6 @@ import com.kusumamotors.admin.databinding.ItemAntreanBinding
 import com.kusumamotors.admin.model.Antrean
 
 class AntreanAdapter(
-    private val context: Context,
     private var listAntrean: List<Antrean> = emptyList(),
     private val onItemClick: (Antrean) -> Unit,
     private val onStatusChanged: (Antrean, String) -> Unit
@@ -32,7 +30,6 @@ class AntreanAdapter(
         val item = listAntrean[position]
 
         with(holder.binding) {
-            // Perbaikan format teks Plat dan Nama menjadi sejajar
             tvPlatDanNama.text = "${item.platNomor} - ${item.displayNama}"
 
             val jamStr = item.displayJam
@@ -61,7 +58,6 @@ class AntreanAdapter(
             }
             tvStatusBadge.text = statusUi
 
-            // PEWARNAAN BADGE DINAMIS (Teks, Ikon Panah, dan Latar)
             when (item.status) {
                 "Selesai", "ACC", "Diproses" -> {
                     tvStatusBadge.setTextColor(Color.parseColor("#00C8FF"))
@@ -73,13 +69,12 @@ class AntreanAdapter(
                     ivArrowStatus.setColorFilter(Color.parseColor("#EF4444"))
                     btnStatusBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#450A0A"))
                 }
-                else -> { // Menunggu / Pending
+                else -> {
                     tvStatusBadge.setTextColor(Color.parseColor("#D97706"))
                     ivArrowStatus.setColorFilter(Color.parseColor("#D97706"))
                     btnStatusBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEF3C7"))
                 }
             }
-
             cardAntrean.setOnClickListener { onItemClick(item) }
 
             btnStatusBadge.setOnClickListener { view ->

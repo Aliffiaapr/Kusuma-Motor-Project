@@ -21,27 +21,22 @@ fun Context.showSuccessDialog(
 ) {
     val binding = DialogSuccessBinding.inflate(LayoutInflater.from(this))
 
-    // KEMBALIKAN KE ALERT DIALOG (MENGAMBANG DI TENGAH)
     val dialog = AlertDialog.Builder(this)
         .setView(binding.root)
         .create()
 
     dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
-    // Set Judul (Jika ada custom judul)
     if (!judulDialog.isNullOrEmpty()) {
         binding.tvTitleSuccess.text = judulDialog
     }
-
     binding.tvMessageSuccess.text = pesanDialog
 
-    // Logika memunculkan Kapsul Kendaraan
     if (!platNomor.isNullOrEmpty() && !statusBaru.isNullOrEmpty()) {
         binding.layoutVehicleStatusStrip.visibility = View.VISIBLE
         binding.tvPlatNomorSuccess.text = platNomor
         binding.tvStatusBadgeSuccess.text = statusBaru
 
-        // Pewarnaan dinamis badge di dalam dialog
         if (statusBaru.equals("Ditunda", ignoreCase = true)) {
             binding.cardStatusBadgeSuccess.setCardBackgroundColor(Color.parseColor("#450A0A"))
             binding.tvStatusBadgeSuccess.setTextColor(Color.parseColor("#EF4444"))
@@ -53,7 +48,6 @@ fun Context.showSuccessDialog(
         binding.layoutVehicleStatusStrip.visibility = View.GONE
     }
 
-    // Logika Tombol WA
     if (!nomorWa.isNullOrEmpty() && !pesanWa.isNullOrEmpty()) {
         binding.btnKirimWaSuccess.visibility = View.VISIBLE
 

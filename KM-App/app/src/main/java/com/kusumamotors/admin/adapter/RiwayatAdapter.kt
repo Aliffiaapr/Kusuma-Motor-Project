@@ -1,6 +1,5 @@
 package com.kusumamotors.admin.adapter
 
-import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.view.LayoutInflater
@@ -14,7 +13,6 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 class RiwayatAdapter(
-    private val context: Context,
     private var listAntrean: List<Antrean> = emptyList(),
     private val onItemClick: (Antrean) -> Unit
 ) : RecyclerView.Adapter<RiwayatAdapter.RiwayatViewHolder>() {
@@ -36,7 +34,6 @@ class RiwayatAdapter(
         val prevItem = if (position > 0) listAntrean[position - 1] else null
 
         with(holder.binding) {
-            // 1. Tentukan Key Pengelompokan Berdasarkan Mode Kartu Yang Diklik
             val currentGroupKey = if (isWaktunyaServisMode) {
                 getReminderMonthYearKey(currentItem.tanggalReminder)
             } else {
@@ -51,7 +48,6 @@ class RiwayatAdapter(
                 }
             }
 
-            // 2. Tampilkan Header Kelompok
             if (prevItem == null || prevGroupKey != currentGroupKey) {
                 val totalInGroup = listAntrean.count { item ->
                     if (isWaktunyaServisMode) {
@@ -76,7 +72,7 @@ class RiwayatAdapter(
             val tglStrFormatted = formatTanggalLengkap(currentItem.tanggalReservasi)
             tvWaktuRiwayat.text = if (jamStr.isNotEmpty()) "$tglStrFormatted | $jamStr" else tglStrFormatted
 
-            val isSelesai = currentItem.status == "Selesai" || currentItem.status == "ACC"
+            val isSelesai = currentItem.status == "Selesai"
 
             if (isSelesai) {
                 tvStatusRiwayatBadge.text = "Selesai"
@@ -98,28 +94,29 @@ class RiwayatAdapter(
                 tvStatusRiwayatBadge.setTextColor(Color.parseColor("#EF4444"))
                 tvStatusRiwayatBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#450A0A"))
 
-                val catatanDitunda = currentItem.catatanAdmin.ifEmpty { "-" }
+                val catatanDitunda = when {
+                    currentItem.catatanAdmin.isNotEmpty() -> currentItem.catatanAdmin
+                    currentItem.status != "Ditunda" -> "Tidak Diproses (Kedaluwarsa)"
+                    else -> "-"
+                }
                 val htmlContent = "<font color='#EF4444'>Catatan Ditunda: $catatanDitunda</font>"
 
                 tvCatatanRiwayat.text = HtmlCompat.fromHtml(htmlContent, HtmlCompat.FROM_HTML_MODE_LEGACY)
                 tvServisKembaliRiwayat.visibility = View.GONE
             }
 
-            // Hanya seluruh kartu yang dapat diklik untuk membuka detail riwayat
             cardRiwayatItem.setOnClickListener { onItemClick(currentItem) }
         }
     }
 
     override fun getItemCount(): Int = listAntrean.size
 
-    // Mengupdate List Sekaligus Mengirimkan Status Mode
     fun submitList(newList: List<Antrean>, isWaktunyaServis: Boolean = false) {
         listAntrean = newList
         isWaktunyaServisMode = isWaktunyaServis
         notifyDataSetChanged()
     }
 
-    // Helper Parser Tanggal Fleksibel
     private fun parseAnyDate(dateStr: String): Date? {
         if (dateStr.isEmpty()) return null
         val trimmed = dateStr.trim()

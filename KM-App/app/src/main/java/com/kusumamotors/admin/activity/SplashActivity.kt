@@ -17,7 +17,6 @@ class SplashActivity : AppCompatActivity() {
 
         window.statusBarColor = Color.parseColor("#121212")
 
-        // Hanya skip splash jika benar-benar membawa data dari klik notifikasi
         val extras = intent.extras
         val isFromNotification = extras != null && (
                 extras.containsKey("google.message_id") ||
