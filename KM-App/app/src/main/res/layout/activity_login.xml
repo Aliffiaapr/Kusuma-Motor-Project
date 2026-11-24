@@ -58,6 +58,7 @@
                 android:textSize="14sp" />
 
             <TextView
+                android:id="@+id/tvErrorMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
@@ -86,6 +87,7 @@
                 app:hintTextColor="#00C8FF">
 
                 <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etUsername"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:inputType="text"
@@ -114,6 +116,7 @@
                 app:hintTextColor="#00C8FF">
 
                 <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etPassword"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:inputType="textPassword"
@@ -123,6 +126,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLogin"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:backgroundTint="#00C8FF"
@@ -133,6 +137,7 @@
                 app:cornerRadius="12dp" />
 
             <TextView
+                android:id="@+id/tvLupaPassword"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
