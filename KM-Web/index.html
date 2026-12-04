@@ -1,124 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>Reservasi Servis - Kusuma Motors</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-    <div class="card-container">
-        <header class="header">
-            <h1>Kusuma Motors</h1>
-            <p>Reservasi Service Mobil</p>
-        </header>
-
-        <form id="formReservasi">
-            <div class="form-group">
-                <label for="nama">Nama Lengkap</label>
-                <input type="text" id="nama" placeholder="Masukkan nama Anda" required>
-            </div>
-
-            <div class="form-group">
-                <label for="whatsapp">Nomor WhatsApp</label>
-                <input type="tel" id="whatsapp" placeholder="Contoh: 08123456789" required>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="platNomor">Plat Nomor</label>
-                    <input type="text" id="platNomor" placeholder="H 1234 AB" class="uppercase" required>
-                </div>
-                <div class="form-group">
-                    <label for="jenisMobil">Jenis Mobil</label>
-                    <input type="text" id="jenisMobil" placeholder="Avanza / Brio" required>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="layanan">Pilih Layanan</label>
-                <select id="layanan" required>
-                    <option value="" disabled selected>-- Pilih Jenis Layanan --</option>
-                    <option value="On-Site">On-Site (Datang ke Bengkel)</option>
-                    <option value="Home Service">Home Service</option>
-                </select>
-            </div>
-
-            <div id="sectionLokasi" class="lokasi-box" style="display:none;">
-                <label>Lokasi Home Service (GPS):</label>
-                <button type="button" id="btnLokasi" class="btn-secondary">
-                    📍 Ambil Titik Lokasi Saya
-                </button>
-                <p id="statusLokasi">Lokasi belum diambil</p>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="tanggalReservasi">Tanggal Servis</label>
-                    <input type="date" id="tanggalReservasi" required>
-                </div>
-                <div class="form-group">
-                    <label for="jamServis">Jam Servis</label>
-                    <select id="jamServis" required>
-                        <option value="">-- Pilih Jam --</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                    <label for="keluhan" style="margin-bottom: 0;">Keluhan</label>
-                    <small id="charCounter" style="color: #6b7280; font-size: 12px; font-weight: bold;">0/250</small>
-                </div>
-                <textarea id="keluhan" rows="3" maxlength="250" placeholder="Jelaskan keluhan mobil Anda..."></textarea>
-            </div>
-
-            <button type="submit" id="btnSubmit" class="btn-primary">
-                Kirim Reservasi Sekarang
-            </button>
-        </form>
-
-        <!-- Konfirmasi berhasil -->
-        <div id="successScreen" style="display: none; text-align: center; padding: 0 20px 16px 10px;">
-            <div style="font-size: 56px; line-height: 1; margin-bottom: 12px; display: inline-block;">🎉</div>
-            <h2 style="color: #16a34a; font-weight: bold; font-size: 20px; margin-bottom: 8px;">
-                YEYY, RESERVASI BERHASIL TERKIRIM!
-            </h2>
-            <p style="color: #4b5563; font-size: 13px; margin-bottom: 20px; line-height: 1.5;">
-                Terima kasih, data reservasi Anda telah kami terima.<br>Pihak <strong>Kusuma Motors</strong> akan segera mengkonfirmasi via WhatsApp.
-            </p>
-
-            <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; margin-bottom: 20px; text-align: left;">
-                <p style="margin: 4px 0; font-size: 13px; color: #333;"><strong>Plat Nomor:</strong> <span id="succPlat">-</span></p>
-                <p style="margin: 4px 0; font-size: 13px; color: #333;"><strong>Layanan:</strong> <span id="succLayanan">-</span></p>
-                <p style="margin: 4px 0; font-size: 13px; color: #333;"><strong>Jadwal:</strong> <span id="succJadwal">-</span></p>
-            </div>
-
-            <button id="btnReservasiLagi" type="button" class="btn-primary" style="background-color: #0284c7;">
-                + Reservasi Kembali
-            </button>
-        </div>
-
-        <!-- Informasi Libur -->
-        <div id="closedScreen" style="display: none; text-align: center; padding: 0 20px 16px 16px;">
-            <div style="font-size: 56px; line-height: 1; margin-bottom: 12px; display: inline-block;">🙏</div>
-            <h2 style="color: #dc2626; font-weight: bold; font-size: 20px; margin-bottom: 8px;">
-                YAHH, BENGKEL SEDANG LIBUR
-            </h2>
-            <p style="color: #4b5563; font-size: 13px; margin-bottom: 20px; line-height: 1.5;">
-                Mohon maaf, saat ini <strong>Kusuma Motors</strong> sedang tidak beroperasional.<br>
-                Anda tetap dapat melakukan reservasi untuk jadwal hari berikutnya.
-            </p>
-
-            <button id="btnLanjutkanReservasi" type="button" class="btn-primary" style="background-color: #0284c7;">
-                + Lanjutkan Reservasi
-            </button>
-        </div>
-
-    </div>
-
-    <script type="module" src="script.js"></script>
-</body>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
