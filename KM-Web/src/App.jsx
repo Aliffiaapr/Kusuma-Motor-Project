@@ -48,11 +48,6 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (window.location.search.includes("token=")) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("token");
-      window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
-    }
     loadBengkelStatus();
   }, [token]);
 
