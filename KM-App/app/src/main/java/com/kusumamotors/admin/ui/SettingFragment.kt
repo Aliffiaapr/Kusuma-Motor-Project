@@ -70,7 +70,6 @@ class SettingFragment : Fragment() {
         binding.btnJamTutup.setOnClickListener { showTimePicker(isJamBuka = false) }
         binding.btnSimpanJam.setOnClickListener { simpanSettingKeFirebase() }
 
-        // LISTENER MENU SETTING
         binding.btnQrCodeBooking.setOnClickListener { showDialogQrCode() }
         binding.btnUbahPassword.setOnClickListener { showDialogUbahPassword() }
         binding.btnLogout.setOnClickListener { showDialogLogout() }
@@ -92,7 +91,7 @@ class SettingFragment : Fragment() {
 
             val activeBg = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-                cornerRadius = 24f // Menyesuaikan kelengkungan tombol
+                cornerRadius = 24f
                 setColor(android.graphics.Color.parseColor("#00C8FF"))
             }
 
@@ -287,7 +286,7 @@ class SettingFragment : Fragment() {
                 val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 val clip = ClipData.newPlainText("Link Booking", link)
                 clipboard.setPrimaryClip(clip)
-                Toast.makeText(requireContext(), "📋 Link booking berhasil disalin!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Link booking berhasil disalin!", Toast.LENGTH_SHORT).show()
             }
 
             bindingDialog.btnCopyLink.setOnClickListener { salinLinkAction() }
@@ -333,7 +332,6 @@ class SettingFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            // Verifikasi Password menggunakan FirebaseAuth
             val currentUser = FirebaseAuth.getInstance().currentUser
             val emailAdmin = currentUser?.email
 
@@ -345,8 +343,7 @@ class SettingFragment : Fragment() {
 
             FirebaseAuth.getInstance().signInWithEmailAndPassword(emailAdmin, passwordInput)
                 .addOnSuccessListener {
-                    // Password Benar -> Generate Token QR Baru
-                    val randomToken = UUID.randomUUID().toString().take(7)
+                    val randomToken = UUID.randomUUID().toString().replace("-", "").take(7)
                     val newLink = "https://kusuma-motors.web.app/?token=$randomToken"
                     val newTime = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale("id", "ID")).format(Date())
 

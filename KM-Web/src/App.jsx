@@ -29,8 +29,10 @@ const VEHICLE_FIELDS = [
 ];
 
 export default function App() {
-  const [token] = useState(() => new URLSearchParams(window.location.search).get("token") || "");
-  const [screen, setScreen] = useState("loading"); // loading | invalid_qr | closed | form | success
+  const token = new URLSearchParams(window.location.search).get("token")?.trim() || "";
+
+  const [screen, setScreen] = useState("loading");
+  const [allowClosedBooking, setAllowClosedBooking] = useState(false);
   const [statusData, setStatusData] = useState({ isOpen: true, jamOperasional: [], bookedSlots: {} });
   const [form, setForm] = useState(INITIAL_FORM);
   const [coords, setCoords] = useState({ latitude: null, longitude: null });
@@ -42,7 +44,16 @@ export default function App() {
     fetchStatusBengkel(token)
       .then((data) => {
         setStatusData(data);
-        setScreen((prev) => (prev === "loading" ? (data.isOpen ? "form" : "closed") : prev));
+        if (data.isOpen) {
+          setAllowClosedBooking(false);
+          setScreen((prev) => (prev === "loading" || prev === "closed" ? "form" : prev));
+        } else {
+          setScreen((prev) => {
+            if (prev === "success") return "success";
+            if (prev === "form" && allowClosedBooking) return "form";
+            return "closed";
+          });
+        }
       })
       .catch(() => setScreen("invalid_qr"));
   };
@@ -50,6 +61,14 @@ export default function App() {
   useEffect(() => {
     loadBengkelStatus();
   }, [token]);
+
+  useEffect(() => {
+    if (screen !== "closed" && screen !== "form") return;
+    const interval = setInterval(() => {
+      loadBengkelStatus();
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [screen, token, allowClosedBooking]);
 
   const todayStr = getLocalDateString();
   const tomorrow = new Date();
@@ -196,7 +215,10 @@ export default function App() {
             type="button"
             className="btn-primary"
             style={{ backgroundColor: "#0284c7" }}
-            onClick={() => setScreen("form")}
+            onClick={() => {
+              setAllowClosedBooking(true);
+              setScreen("form");
+            }}
           >
             + Lanjutkan Reservasi
           </button>
