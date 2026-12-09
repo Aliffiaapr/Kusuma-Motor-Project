@@ -30,7 +30,6 @@ const VEHICLE_FIELDS = [
 
 export default function App() {
   const token = new URLSearchParams(window.location.search).get("token")?.trim() || "";
-
   const [screen, setScreen] = useState("loading");
   const [allowClosedBooking, setAllowClosedBooking] = useState(false);
   const [statusData, setStatusData] = useState({ isOpen: true, jamOperasional: [], bookedSlots: {} });
